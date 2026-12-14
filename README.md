@@ -23,7 +23,7 @@
 
 <a href="https://github.com/NovWyatt/checkparking/releases/latest"><img src="assets/projects/checkparking.svg" width="100%" alt="Check Vehicle OCR: Windows app that reads Vietnamese license plates from photo batches, fully offline with PaddleOCR on ONNX Runtime, then exports the results to Excel. (Download v1.15.0)"></a>
 
-<a href="https://github.com/NovWyatt/Tool_Win/releases/latest"><img src="assets/projects/tool-win.svg" width="100%" alt="Trạm Tool: One local hub for my Windows toolkit: diagnostics, repairs, office and data tools, launched and tracked from a browser UI. (Download v1.5.0)"></a>
+<a href="https://github.com/NovWyatt/Tool_Win/releases/latest"><img src="assets/projects/tool-win.svg" width="100%" alt="Trạm Tool: One local hub for my Windows toolkit: diagnostics, repairs, office and data tools, launched and tracked from a browser UI. (Download v1.9.0)"></a>
 
 <a href="https://github.com/NovWyatt/mdf2sql"><img src="assets/projects/mdf2sql.svg" width="49%" alt="mdf2sql: Recovers SQL Server data from a bare .mdf file, even after a power cut with no log, into a .sql script for SQL Server or MySQL. (Open source)"></a>&nbsp;<a href="https://github.com/NovWyatt/sql-injection-lab"><img src="assets/projects/sql-injection-lab.svg" width="49%" alt="SQL Injection Lab: Teaching lab for SQL injection: a vulnerable and a patched Flask app side by side, with exploit scripts for login bypass, UNION and blind SQLi. (Open source)"></a>
 
