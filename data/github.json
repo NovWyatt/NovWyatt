@@ -6,8 +6,13 @@
   },
   "NovWyatt/IP-Checker": {
     "stars": 0,
-    "commits": 7,
+    "commits": 8,
     "release": null
+  },
+  "NovWyatt/ProfileLock": {
+    "stars": 0,
+    "commits": 1,
+    "release": "v1.0.0"
   },
   "NovWyatt/Tool_Win": {
     "stars": 0,
@@ -16,7 +21,12 @@
   },
   "NovWyatt/WratherMap": {
     "stars": 0,
-    "commits": 6,
+    "commits": 7,
+    "release": null
+  },
+  "NovWyatt/applied-ai-projects": {
+    "stars": 0,
+    "commits": 8,
     "release": null
   },
   "NovWyatt/bank-transfer-gateway": {
@@ -32,6 +42,11 @@
   "NovWyatt/encrypt-decrypt-tool": {
     "stars": 0,
     "commits": 32,
+    "release": null
+  },
+  "NovWyatt/go-usage": {
+    "stars": 0,
+    "commits": 1,
     "release": null
   },
   "NovWyatt/laravel-login-guard": {
@@ -52,6 +67,11 @@
   "NovWyatt/sql-injection-lab": {
     "stars": 0,
     "commits": 2,
+    "release": null
+  },
+  "NovWyatt/wm": {
+    "stars": 0,
+    "commits": 1,
     "release": null
   }
 }

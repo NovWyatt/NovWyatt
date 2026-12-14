@@ -31,12 +31,17 @@
 
 <a href="https://github.com/NovWyatt/mini-ids"><img src="assets/projects/mini-ids.svg" width="100%" alt="mini-IDS: Intrusion detection in Python: 12 detectors from port scans to C2 beaconing, ML anomaly scoring and a live dashboard mapped to MITRE ATT&amp;CK. (Open source)"></a>
 
+<a href="https://github.com/NovWyatt/applied-ai-projects"><img src="assets/projects/applied-ai-projects.svg" width="100%" alt="Applied AI Projects: Five offline applied-AI tools on Vietnamese data: receipt OCR, DINOv2+CLIP visual search, ticket routing, Whisper+Ollama minutes and recommendations. (Open source)"></a>
+
+<a href="https://github.com/NovWyatt/ProfileLock/releases/latest"><img src="assets/projects/profile-lock.svg" width="49%" alt="ProfileLock: Native Windows (.NET 8) app that locks individual Brave, Chrome and Edge profiles with PBKDF2-SHA256 and Win32 hooks—no browser extension needed. (Download v1.0.0)"></a>&nbsp;<a href="https://github.com/NovWyatt/wm"><img src="assets/projects/wm.svg" width="49%" alt="wm (Wrangler Manager): Multi-account Cloudflare Wrangler profile manager with account-id pinning to prevent wrong-account deploys, plus a free-tier usage dashboard Worker. (Open source)"></a>
+
 <details>
 <summary><b>More projects</b></summary>
 
 | Project | What it is |
 | --- | --- |
 | [AutoSetup_Win](https://github.com/NovWyatt/AutoSetup_Win) | Unattended Windows 10/11 install from a Ventoy USB, with apps via winget, Office, drivers and a report. |
+| [go-usage](https://github.com/NovWyatt/go-usage) | OpenCode Go usage monitor (5h / weekly / monthly limits and new models) as a Desktop GUI plugin and CLI. |
 | [IP Checker](https://github.com/NovWyatt/IP-Checker) | Single-page tool that shows your public IP and its details. [Live demo](https://ip.wyattos.cyou) |
 | [Weather Dashboard](https://github.com/NovWyatt/WratherMap) | Forecast dashboard on the OpenWeatherMap API with Chart.js. [Live demo](https://weather.wyattos.cyou) |
 

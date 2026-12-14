@@ -158,11 +158,52 @@ projects:
       ML anomaly scoring and a live dashboard mapped to MITRE ATT&CK.
     tags: [Python, Scapy, FastAPI, NumPy]
 
+
+  - id: applied-ai-projects
+    title: Applied AI Projects
+    repo: NovWyatt/applied-ai-projects
+    size: wide
+    image: media/applied-ai-projects.png
+    icon: phosphor:brain
+    status: open-source
+    description: >-
+      Five offline applied-AI tools on Vietnamese data: receipt OCR, DINOv2+CLIP visual search,
+      ticket routing, Whisper+Ollama minutes and recommendations.
+    tags: [Python, PaddleOCR, DINOv2, FastAPI, Streamlit]
+
+
+  - id: profile-lock
+    title: ProfileLock
+    repo: NovWyatt/ProfileLock
+    link: https://github.com/NovWyatt/ProfileLock/releases/latest
+    size: half
+    icon: phosphor:lock
+    status: release
+    description: >-
+      Native Windows (.NET 8) app that locks individual Brave, Chrome and Edge profiles
+      with PBKDF2-SHA256 and Win32 hooks—no browser extension needed.
+    tags: [C#, .NET 8, WinForms, Win32 API]
+
+
+  - id: wm
+    title: wm (Wrangler Manager)
+    repo: NovWyatt/wm
+    size: half
+    icon: phosphor:cloud
+    status: open-source
+    description: >-
+      Multi-account Cloudflare Wrangler profile manager with account-id pinning
+      to prevent wrong-account deploys, plus a free-tier usage dashboard Worker.
+    tags: [Node.js, Cloudflare Workers, CLI]
+
 # Danh sách gọn trong mục "More projects" (thu gọn, bấm để mở).
 more:
   - title: AutoSetup_Win
     repo: NovWyatt/AutoSetup_Win
     description: Unattended Windows 10/11 install from a Ventoy USB, with apps via winget, Office, drivers and a report.
+  - title: go-usage
+    repo: NovWyatt/go-usage
+    description: OpenCode Go usage monitor (5h / weekly / monthly limits and new models) as a Desktop GUI plugin and CLI.
   - title: IP Checker
     repo: NovWyatt/IP-Checker
     link: https://ip.wyattos.cyou
