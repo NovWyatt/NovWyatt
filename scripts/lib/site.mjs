@@ -78,10 +78,11 @@ function projectCard(p, meta, img) {
   const label = statusLabel(p, meta);
   const metric = metricText(p, meta).replace(/\s{2,}/g, ' · ');
   const href = p.link || `https://github.com/${p.repo}`;
+  const sub = p.subtitle || p.repo;
   const text = [
     '<div class="card-head">',
     `<span class="tile">${icon(p.icon || 'phosphor:cube', { weight: 'duotone' })}</span>`,
-    `<div><h3>${esc(p.title)}</h3>${p.repo ? `<p class="repo">${esc(p.repo)}</p>` : ''}</div>`,
+    `<div><h3>${esc(p.title)}</h3>${sub ? `<p class="repo">${esc(sub)}</p>` : ''}</div>`,
     '</div>',
     `<p class="desc">${esc(p.description.trim())}</p>`,
     `<ul class="tags">${(p.tags || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,

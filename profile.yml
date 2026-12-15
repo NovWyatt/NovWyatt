@@ -14,17 +14,17 @@ tagline: I build web apps, Windows tools and the automation in between.
 # Dòng chữ tự gõ dưới tên, lần lượt từng dòng.
 roles:
   - fullstack web developer
-  - laravel + cloudflare workers
-  - payment webhooks for small shops
-  - python for ocr and data recovery
-  - windows automation in powershell
+  - cloudflare workers + laravel
+  - b2b web apps & payment webhooks
+  - python for ocr & applied ai
+  - windows tools in c# & powershell
   - learning network security
 
 # Đoạn giới thiệu ngắn ngay dưới ảnh đầu trang (Markdown).
 intro: >-
   Hi, I'm Wyatt, a fullstack developer from Ho Chi Minh City, Vietnam.
-  I build web apps on Laravel and Cloudflare Workers, Windows tools in PowerShell and C#,
-  and Python utilities for OCR, data recovery and network security.
+  I build production web apps on Cloudflare Workers and Laravel, native Windows tools
+  in C# and PowerShell, and Python utilities for OCR, applied AI, data recovery and network security.
 
 # Mạng xã hội: thêm, bớt, đổi thứ tự thoải mái. Mỗi mục 3 dòng.
 socials:
@@ -51,9 +51,23 @@ socials:
   #   icon: tiktok
 
 # Dự án nổi bật. size: wide (cả hàng, có ảnh 3D) hoặc half (nửa hàng, hai thẻ nằm cạnh nhau).
-# status: open-source | live | release | closed
+# status: open-source | live | production | release | closed
 # show: false để tạm ẩn một dự án mà không phải xoá.
 projects:
+  - id: hafoodex
+    title: HAFOODEX
+    subtitle: hafoodex.com · Client production
+    link: https://hafoodex.com
+    size: wide
+    image: media/hafoodex.png
+    icon: phosphor:globe-hemisphere-east
+    status: production
+    description: >-
+      B2B cashew export portal and internal CMS dashboard for a Vietnam exporter:
+      bilingual catalog, Turnstile inquiries, D1/R2 publishing loop and daily ops.
+    tags: [TypeScript, Cloudflare Workers, Hono, D1, R2, Vite]
+
+
   - id: bank-transfer-gateway
     title: Bank Transfer Gateway
     repo: NovWyatt/bank-transfer-gateway
@@ -204,14 +218,17 @@ more:
   - title: go-usage
     repo: NovWyatt/go-usage
     description: OpenCode Go usage monitor (5h / weekly / monthly limits and new models) as a Desktop GUI plugin and CLI.
+  - title: Facebook Group Members Scraper
+    repo: NovWyatt/uuid-ads
+    description: Local-first browser extension (Brave, Chrome, Edge) that captures Facebook group members and exports to Excel, CSV or JSON.
   - title: IP Checker
     repo: NovWyatt/IP-Checker
     link: https://ip.wyattos.cyou
-    description: Single-page tool that shows your public IP and its details.
+    description: Single-page tool on Cloudflare Workers that shows your public IP and network details via /api/ip.
   - title: Weather Dashboard
     repo: NovWyatt/WratherMap
     link: https://weather.wyattos.cyou
-    description: Forecast dashboard on the OpenWeatherMap API with Chart.js.
+    description: Forecast dashboard with Chart.js backed by a Cloudflare Worker /api/weather proxy.
 
 # Bàn phím công nghệ. Mỗi hàng có một phím chức năng (row) và các phím icon.
 # Phím có thể là tên icon, hoặc { label: "...", icon: "..." } khi muốn đổi chữ trên phím.

@@ -37,12 +37,13 @@ Mỗi dự án là một mục trong `projects`:
 | --- | --- |
 | `id` | Tên tệp ảnh, viết thường không dấu, ví dụ `tool-win` |
 | `title`, `description`, `tags` | Chữ hiện trên thẻ. Mô tả nên dưới 160 ký tự để vừa 3 dòng |
-| `repo` | Repo hiện trên thẻ và nơi lấy số liệu |
+| `repo` | Repo hiện trên thẻ và nơi lấy số liệu (có thể bỏ trống với dự án khách hàng private) |
+| `subtitle` | Tuỳ chọn: dòng chữ nhỏ thay cho `repo` dưới tên dự án (ví dụ `hafoodex.com · Client production`) |
 | `link` | Tuỳ chọn: bấm thẻ thì mở đâu (mặc định là `repo`) |
 | `size` | `wide` (cả hàng, có ảnh chụp màn hình nghiêng 3D) hoặc `half` (hai thẻ cạnh nhau) |
 | `image` | Bắt buộc với `wide`: ảnh chụp màn hình trong thư mục `media/` |
 | `icon` | Icon Phosphor, ví dụ `phosphor:database` |
-| `status` | `open-source`, `live`, `release` (hiện phiên bản mới nhất) hoặc `closed` |
+| `status` | `open-source`, `live`, `production` (`Live site`), `release` (hiện phiên bản mới nhất) hoặc `closed` |
 | `show` | `false` để tạm ẩn mà không phải xoá |
 
 Thẻ `half` nên đi theo cặp để hai thẻ nằm cạnh nhau.

@@ -10,6 +10,7 @@ import { Typesetter } from './type.mjs';
 const STATUS = {
   'open-source': () => 'Open source',
   live: () => 'Live demo',
+  production: () => 'Live site',
   release: (meta) => (meta && meta.release ? `Download ${meta.release}` : 'Download'),
   closed: () => 'Closed source',
 };
@@ -56,7 +57,8 @@ export function renderHalfCard(project, meta, fonts, index = 0) {
   const pad = 28;
 
   const title = ts.run(project.title, 'display', 21, pad + 82, pad + 27, { cls: 't-title' });
-  const repoLine = project.repo ? ts.run(project.repo, 'mono', 13, pad + 82, pad + 52, { cls: 't-muted' }) : '';
+  const sub = project.subtitle || project.repo;
+  const repoLine = sub ? ts.run(sub, 'mono', 13, pad + 82, pad + 52, { cls: 't-muted' }) : '';
   const metric = metricText(project, meta);
   const metricRun = metric ? ts.run(metric, 'mono', 13, sw - pad, pad + 27, { cls: 't-muted', anchor: 'end' }) : '';
   const lines = ts.wrap(project.description, 'sans', 17, sw - pad * 2, 3);
@@ -201,7 +203,8 @@ export async function renderWideCard(project, meta, fonts, root, index = 0, flip
   const panel = perspectivePanel(shot, panelBox, { angle: flip ? -24 : 24, id });
 
   const title = ts.run(project.title, 'display', 28, tx + 92, pad + 34, { cls: 't-title' });
-  const repoLine = project.repo ? ts.run(project.repo, 'mono', 14, tx + 92, pad + 62, { cls: 't-muted' }) : '';
+  const sub = project.subtitle || project.repo;
+  const repoLine = sub ? ts.run(sub, 'mono', 14, tx + 92, pad + 62, { cls: 't-muted' }) : '';
   // Xếp từ dưới lên: hàng nhãn sát đáy, dòng trạng thái ngay trên, mô tả lấp phần còn lại.
   const chipsTop = sh - pad - 28;
   const statusY = chipsTop - 24;

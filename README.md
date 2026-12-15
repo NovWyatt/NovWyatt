@@ -3,7 +3,7 @@
   Muốn đổi nội dung thì sửa profile.yml, xem HUONG-DAN.md. Sửa trực tiếp tệp này sẽ bị ghi đè.
 -->
 
-<a href="https://github.com/NovWyatt"><img src="assets/hero.svg" width="100%" alt="Wyatt: fullstack web developer, laravel + cloudflare workers, payment webhooks for small shops, python for ocr and data recovery, windows automation in powershell, learning network security"></a>
+<a href="https://github.com/NovWyatt"><img src="assets/hero.svg" width="100%" alt="Wyatt: fullstack web developer, cloudflare workers + laravel, b2b web apps &amp; payment webhooks, python for ocr &amp; applied ai, windows tools in c# &amp; powershell, learning network security"></a>
 
 <p align="center">
 <a href="https://wyattos.cyou"><img src="assets/social/website.svg" height="46" alt="Website"></a>&nbsp;
@@ -13,9 +13,11 @@
 <a href="https://www.instagram.com/nov.wyatt"><img src="assets/social/instagram.svg" height="46" alt="Instagram"></a>
 </p>
 
-<p align="center">Hi, I'm Wyatt, a fullstack developer from Ho Chi Minh City, Vietnam. I build web apps on Laravel and Cloudflare Workers, Windows tools in PowerShell and C#, and Python utilities for OCR, data recovery and network security.</p>
+<p align="center">Hi, I'm Wyatt, a fullstack developer from Ho Chi Minh City, Vietnam. I build production web apps on Cloudflare Workers and Laravel, native Windows tools in C# and PowerShell, and Python utilities for OCR, applied AI, data recovery and network security.</p>
 
 <img src="assets/heading-work.svg" width="100%" alt="Selected work">
+
+<a href="https://hafoodex.com"><img src="assets/projects/hafoodex.svg" width="100%" alt="HAFOODEX: B2B cashew export portal and internal CMS dashboard for a Vietnam exporter: bilingual catalog, Turnstile inquiries, D1/R2 publishing loop and daily ops. (Live site)"></a>
 
 <a href="https://github.com/NovWyatt/bank-transfer-gateway"><img src="assets/projects/bank-transfer-gateway.svg" width="100%" alt="Bank Transfer Gateway: Auto-confirms bank transfers for small shops: a VietQR code per order, SePay and Pay2S webhooks, a REST API and signed webhooks back to the shop. (Open source)"></a>
 
@@ -42,8 +44,9 @@
 | --- | --- |
 | [AutoSetup_Win](https://github.com/NovWyatt/AutoSetup_Win) | Unattended Windows 10/11 install from a Ventoy USB, with apps via winget, Office, drivers and a report. |
 | [go-usage](https://github.com/NovWyatt/go-usage) | OpenCode Go usage monitor (5h / weekly / monthly limits and new models) as a Desktop GUI plugin and CLI. |
-| [IP Checker](https://github.com/NovWyatt/IP-Checker) | Single-page tool that shows your public IP and its details. [Live demo](https://ip.wyattos.cyou) |
-| [Weather Dashboard](https://github.com/NovWyatt/WratherMap) | Forecast dashboard on the OpenWeatherMap API with Chart.js. [Live demo](https://weather.wyattos.cyou) |
+| [Facebook Group Members Scraper](https://github.com/NovWyatt/uuid-ads) | Local-first browser extension (Brave, Chrome, Edge) that captures Facebook group members and exports to Excel, CSV or JSON. |
+| [IP Checker](https://github.com/NovWyatt/IP-Checker) | Single-page tool on Cloudflare Workers that shows your public IP and network details via /api/ip. [Live demo](https://ip.wyattos.cyou) |
+| [Weather Dashboard](https://github.com/NovWyatt/WratherMap) | Forecast dashboard with Chart.js backed by a Cloudflare Worker /api/weather proxy. [Live demo](https://weather.wyattos.cyou) |
 
 </details>
 
