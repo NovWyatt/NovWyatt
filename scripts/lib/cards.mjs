@@ -42,8 +42,9 @@ function iconTile(project, x, y, size) {
   return tile + icon;
 }
 
-function statusRow(ts, label, xRight, y) {
+function statusRow(ts, label, xRight, y, clickable = true) {
   const w = ts.measure(label, 'sansBold', 15);
+  if (!clickable) return ts.run(label, 'sansBold', 15, xRight - w, y, { cls: 't-accent' });
   const arrow = placeIcon('phosphor:arrow-up-right', xRight - 16, y - 13, 16, { cls: 'ico', weight: 'bold' });
   return ts.run(label, 'sansBold', 15, xRight - 22 - w, y, { cls: 't-accent' }) + arrow;
 }
@@ -64,9 +65,10 @@ export function renderHalfCard(project, meta, fonts, index = 0) {
   const lines = ts.wrap(project.description, 'sans', 17, sw - pad * 2, 3);
   const desc = lines.map((line, i) => ts.run(line, 'sans', 17, pad, 128 + i * 26, { cls: 't-muted' })).join('');
   const label = statusLabel(project, meta);
-  const labelW = ts.measure(label, 'sansBold', 15) + 34;
+  const clickable = Boolean(project.link || project.repo);
+  const labelW = ts.measure(label, 'sansBold', 15) + (clickable ? 34 : 16);
   const chipRow = chips(ts, project.tags || [], pad, sh - pad - 28, sw - pad * 2 - labelW);
-  const status = statusRow(ts, label, sw - pad, sh - pad - 9);
+  const status = statusRow(ts, label, sw - pad, sh - pad - 9, clickable);
   const glow = comet({ x: 0, y: 0, w: sw, h: sh, r: 20, length: 120, duration: 12, delay: -index * 2.7 });
 
   const body = [
@@ -214,8 +216,9 @@ export async function renderWideCard(project, meta, fonts, root, index = 0, flip
   const desc = lines.map((line, i) => ts.run(line, 'sans', 19, tx, descTop + i * 29, { cls: 't-muted' })).join('');
   const metric = metricText(project, meta);
   const label = statusLabel(project, meta);
-  const labelW = ts.measure(label, 'sansBold', 15) + 22;
-  const status = statusRow(ts, label, tx + labelW, statusY);
+  const clickable = Boolean(project.link || project.repo);
+  const labelW = ts.measure(label, 'sansBold', 15) + (clickable ? 22 : 0);
+  const status = statusRow(ts, label, tx + labelW, statusY, clickable);
   const metricRun = metric ? ts.run(metric, 'mono', 13, tx + labelW + 22, statusY, { cls: 't-muted' }) : '';
   const chipRow = chips(ts, project.tags || [], tx, chipsTop, textW);
   const glow = comet({ x: 0, y: 0, w: sw, h: sh, r: 22, length: 170, duration: 15, delay: -index * 3.1 });

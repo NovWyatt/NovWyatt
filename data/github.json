@@ -34,6 +34,11 @@
     "commits": 33,
     "release": null
   },
+  "NovWyatt/cf-dashboard": {
+    "stars": 0,
+    "commits": 1,
+    "release": null
+  },
   "NovWyatt/checkparking": {
     "stars": 0,
     "commits": 5,
@@ -44,9 +49,19 @@
     "commits": 32,
     "release": null
   },
+  "NovWyatt/fbtrace": {
+    "stars": 0,
+    "commits": 1,
+    "release": "v1.0"
+  },
   "NovWyatt/go-usage": {
     "stars": 0,
     "commits": 1,
+    "release": null
+  },
+  "NovWyatt/key-sign": {
+    "stars": 0,
+    "commits": 4,
     "release": null
   },
   "NovWyatt/laravel-login-guard": {

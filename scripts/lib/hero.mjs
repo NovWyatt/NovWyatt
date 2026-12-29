@@ -17,9 +17,29 @@ export function renderHero(profile, fonts) {
 
   // ----- chữ bên trái -----
   const left = 62;
+  const wSteel = id('wst');
+  const wDark = id('wdk');
+  defs.push(
+    `<linearGradient id="${wSteel}" x1="88" y1="140" x2="424" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--steelHi)"/><stop offset=".5" stop-color="var(--steelMid)"/><stop offset="1" stop-color="var(--steelLo)"/></linearGradient>`,
+    `<linearGradient id="${wDark}" x1="120" y1="140" x2="392" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--steelMid)"/><stop offset="1" stop-color="var(--steelLo)"/></linearGradient>`,
+  );
+  const brandScale = (40 / 512).toFixed(5);
+  const brandMark =
+    `<g transform="translate(${left} 68) scale(${brandScale})">` +
+    '<rect width="512" height="512" rx="112" fill="var(--surface)" stroke="var(--line)" stroke-width="14"/>' +
+    `<polygon points="104,152 146,152 216,312 184,360" fill="url(#${wDark})"/>` +
+    `<polygon points="408,152 366,152 296,312 328,360" fill="url(#${wDark})"/>` +
+    `<polygon points="82,152 126,152 204,332 184,368" fill="url(#${wSteel})"/>` +
+    `<polygon points="430,152 386,152 308,332 328,368" fill="url(#${wSteel})"/>` +
+    `<polygon points="184,368 256,174 282,216 218,368" fill="url(#${wSteel})"/>` +
+    `<polygon points="328,368 256,174 230,216 294,368" fill="url(#${wSteel})"/>` +
+    '<polyline points="208,324 256,204 304,324" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>' +
+    '</g>';
+  const eyebrowX = left + 52;
   const eyebrow =
-    ts.run('~/' + profile.username.toLowerCase(), 'mono', 16, left + 2, 98, { cls: 'c-accent' }) +
-    ts.run('$ whoami', 'mono', 16, left + 2 + ts.measure('~/' + profile.username.toLowerCase() + ' ', 'mono', 16), 98, {
+    brandMark +
+    ts.run('~/' + profile.username.toLowerCase(), 'mono', 16, eyebrowX, 94, { cls: 'c-accent' }) +
+    ts.run('$ whoami', 'mono', 16, eyebrowX + ts.measure('~/' + profile.username.toLowerCase() + ' ', 'mono', 16), 94, {
       cls: 'c-muted',
     });
 

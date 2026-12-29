@@ -1,4 +1,4 @@
-// Sinh trang wyattos.cyou vào site/dist từ profile.yml, dùng chung dữ liệu và ảnh với README.
+// Sinh trang wyattos.cyou vào site/dist từ profile.yml, dùng chung dữ liệu và nhận diện Wyatt (Steel & Ice-Cyan) với README.
 
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -15,22 +15,61 @@ const SITE_URL = 'https://wyattos.cyou';
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function icon(spec, { weight = 'regular', cls = '' } = {}) {
-  const { body, box } = loadIcon(spec, weight);
-  return `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${box} ${box}" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
-}
+const escJson = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
-// Khối lập phương trục đo dùng cho logo, tiêu đề mục và favicon.
-function cubeSvg(colors) {
-  const [top, left, right] = colors;
-  return (
-    '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">' +
-    `<path d="M16 2 28.1 9 16 16 3.9 9Z" fill="${top}"/>` +
-    `<path d="M3.9 9 16 16v14L3.9 23Z" fill="${left}"/>` +
-    `<path d="M28.1 9 16 16v14l12.1-7Z" fill="${right}"/></svg>`
-  );
+// Gom các icon dùng chung ra một SVG sprite ngoài (/img/icons-<hash>.svg, cache immutable 1 năm)
+// để index.html gọn nhẹ tối đa cho PageSpeed Insights; riêng biểu trưng Wyatt W dùng CSS var giữ inline.
+class IconSprite {
+  constructor() {
+    this.map = new Map();
+    this.symbols = [];
+  }
+
+  icon(spec, { weight = 'regular', cls = '' } = {}) {
+    const key = `${spec}:${weight}`;
+    let id = this.map.get(key);
+    if (!id) {
+      const { body, box } = loadIcon(spec, weight);
+      id = `i${this.map.size}`;
+      this.map.set(key, id);
+      this.symbols.push(`<symbol id="${id}" viewBox="0 0 ${box} ${box}">${body}</symbol>`);
+    }
+    return `<svg${cls ? ` class="${cls}"` : ''} fill="currentColor" aria-hidden="true" focusable="false"><use href="__SPRITE_URL__#${id}"/></svg>`;
+  }
+
+  brandMark(cls = '') {
+    return `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true" focusable="false"><use href="#i-brand"/></svg>`;
+  }
+
+  inlineBrandSprite() {
+    return (
+      '<svg class="sprite" aria-hidden="true" focusable="false"><defs>' +
+      '<linearGradient id="w-st" x1="88" y1="140" x2="424" y2="372" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="var(--steelHi)"/>' +
+      '<stop offset="50%" stop-color="var(--steelMid)"/>' +
+      '<stop offset="100%" stop-color="var(--steelLo)"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="w-dk" x1="120" y1="140" x2="392" y2="372" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="var(--steelMid)"/>' +
+      '<stop offset="100%" stop-color="var(--steelLo)"/>' +
+      '</linearGradient>' +
+      '<symbol id="i-brand" viewBox="0 0 512 512">' +
+      '<rect width="512" height="512" rx="112" fill="var(--surface)" stroke="var(--line)" stroke-width="14"/>' +
+      '<polygon points="104,152 146,152 216,312 184,360" fill="url(#w-dk)"/>' +
+      '<polygon points="408,152 366,152 296,312 328,360" fill="url(#w-dk)"/>' +
+      '<polygon points="82,152 126,152 204,332 184,368" fill="url(#w-st)"/>' +
+      '<polygon points="430,152 386,152 308,332 328,368" fill="url(#w-st)"/>' +
+      '<polygon points="184,368 256,174 282,216 218,368" fill="url(#w-st)"/>' +
+      '<polygon points="328,368 256,174 230,216 294,368" fill="url(#w-st)"/>' +
+      '<polyline points="208,324 256,204 304,324" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>' +
+      '</symbol></defs></svg>'
+    );
+  }
+
+  externalSvg() {
+    return `<svg xmlns="http://www.w3.org/2000/svg"><defs>${this.symbols.join('')}</defs></svg>`;
+  }
 }
-const cubeCss = () => cubeSvg(['var(--accent)', mix('accent', 'bg', 55), mix('accent', 'bg', 30)]);
 
 // Ký tự Latin cơ bản, Latin mở rộng dùng cho tiếng Việt, dấu câu và mũi tên.
 function vietnameseLatinChars() {
@@ -52,18 +91,59 @@ const FONT_FACES = [
   ['JetBrains Mono', 700, 'JetBrainsMono-Bold.ttf', 'jetbrainsmono-700.woff2'],
 ];
 
+const CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'web', label: 'Web & Cloud' },
+  { id: 'windows', label: 'Windows & Tools' },
+  { id: 'ai', label: 'Python & AI' },
+  { id: 'security', label: 'Security' },
+];
+
+const TECH_PATTERNS = {
+  typescript: /\btypescript\b/i,
+  javascript: /\bjavascript\b/i,
+  php: /\bphp\b/i,
+  python: /\bpython\b/i,
+  'c#': /(^|\W)c#(\W|$)/i,
+  powershell: /\bpowershell\b/i,
+  laravel: /\blaravel\b/i,
+  react: /\breact\b/i,
+  vite: /\bvite\b/i,
+  tailwindcss: /\btailwind/i,
+  bootstrap: /\bbootstrap\b/i,
+  threedotjs: /\bthree\.?js\b/i,
+  cloudflare: /\b(cloudflare|wrangler|d1|r2)\b/i,
+  hono: /\bhono\b/i,
+  nodedotjs: /\bnode\.?js\b/i,
+  fastapi: /\bfastapi\b/i,
+  flask: /\bflask\b/i,
+  dotnet: /\b\.net\b|winforms/i,
+  mysql: /\bmysql\b/i,
+  postgresql: /\bpostgres/i,
+  sqlite: /\bsqlite\b/i,
+  'sql server': /\bsql server\b|\.mdf\b/i,
+  opencv: /\bopencv\b/i,
+  onnx: /\bonnx\b/i,
+  windows: /\b(windows|win32|winforms|powershell)\b/i,
+};
+
 const hash = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 10);
 
 function themeVars() {
   const vars = (t) => Object.entries(t).map(([k, v]) => `--${k}:${v}`).join(';');
-  return `:root{${vars(THEMES.dark)}}@media (prefers-color-scheme:light){:root{${vars(THEMES.light)}}}`;
+  return (
+    `:root{${vars(THEMES.dark)}}` +
+    `@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){${vars(THEMES.light)}}}` +
+    `:root[data-theme="light"]{${vars(THEMES.light)}}` +
+    `:root[data-theme="dark"]{${vars(THEMES.dark)}}`
+  );
 }
 
-// Bóng chữ nhiều lớp tạo khối đùn; hướng đùn theo --dx/--dy do JS đổi theo chuột.
+// Bóng chữ nhiều lớp tạo khối đùn thép chuyển Ice-Cyan; hướng đùn theo --dx/--dy do JS đổi theo chuột.
 function nameShadowCss(layers = 16) {
   const shadows = [];
   for (let i = 1; i <= layers; i++) {
-    const pct = Math.round(66 - (52 * (i - 1)) / (layers - 1));
+    const pct = Math.round(62 - (48 * (i - 1)) / (layers - 1));
     shadows.push(`calc(var(--dx)*${i}px) calc(var(--dy)*${i}px) 0 ${mix('accent', 'bg', pct)}`);
   }
   return (
@@ -73,54 +153,118 @@ function nameShadowCss(layers = 16) {
   );
 }
 
-function projectCard(p, meta, img) {
+function classifyProject(p) {
+  if (Array.isArray(p.categories) && p.categories.length) return p.categories;
+  const tags = (p.tags || []).join(' ').toLowerCase();
+  const hay = `${p.title} ${p.description} ${tags}`.toLowerCase();
+  const cats = new Set();
+  if (/(cloudflare|hono|laravel|php|react|vite|browser extension|wrangler|node\.js|filament|b2b)/.test(tags) || /cloudflare|laravel/.test(hay)) {
+    cats.add('web');
+  }
+  if (/(windows|win32|winforms|powershell|c#|\.net|pyside6|sql server)/.test(tags) || /windows|\.mdf/.test(hay)) {
+    cats.add('windows');
+  }
+  if (/\bpython\b|paddleocr|dinov2|onnx|opencv|numpy|streamlit/.test(tags) && !/windows toolkit/.test(hay)) {
+    cats.add('ai');
+  }
+  if (/(security|argon2|web crypto|scapy|pbkdf2)/.test(tags) || /(brute-force|sql injection|intrusion|aes and rsa|pbkdf2|mitre|2fa|totp|hash-chain)/.test(hay)) {
+    cats.add('security');
+  }
+  if (!cats.size) cats.add('web');
+  return [...cats];
+}
+
+function projectTechs(p) {
+  const hay = `${p.title} ${p.description} ${(p.tags || []).join(' ')}`;
+  const matched = [];
+  for (const [key, rx] of Object.entries(TECH_PATTERNS)) {
+    if (rx.test(hay)) matched.push(key);
+  }
+  return matched;
+}
+
+function splitContribThemes(svgText) {
+  const mediaRx = /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{([\s\S]*?)\}\s*(?=<\/style>)/g;
+  const light = svgText.replace(mediaRx, '');
+  const dark = svgText.replace(mediaRx, '$1');
+  return { light, dark };
+}
+
+function projectCard(p, meta, img, { flip, cats, techs, index }, sprite) {
   const wide = p.size === 'wide' && img;
   const label = statusLabel(p, meta);
   const metric = metricText(p, meta).replace(/\s{2,}/g, ' · ');
-  const href = p.link || `https://github.com/${p.repo}`;
+  const repoHref = p.repo ? `https://github.com/${p.repo}` : '';
+  const href = p.link || repoHref || '';
+  const hasSecondaryRepo = Boolean(p.link && repoHref && p.link !== repoHref);
   const sub = p.subtitle || p.repo;
+  const heading = href ? `<a class="card-link" href="${esc(href)}">${esc(p.title)}</a>` : esc(p.title);
   const text = [
     '<div class="card-head">',
-    `<span class="tile">${icon(p.icon || 'phosphor:cube', { weight: 'duotone' })}</span>`,
-    `<div><h3>${esc(p.title)}</h3>${sub ? `<p class="repo">${esc(sub)}</p>` : ''}</div>`,
+    `<span class="tile">${sprite.icon(p.icon || 'phosphor:cube', { weight: 'duotone' })}</span>`,
+    `<div><h3>${heading}</h3>${sub ? `<p class="repo">${esc(sub)}</p>` : ''}</div>`,
     '</div>',
     `<p class="desc">${esc(p.description.trim())}</p>`,
     `<ul class="tags">${(p.tags || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,
     '<div class="card-foot">',
-    `<span class="status">${esc(label)}${icon('phosphor:arrow-up-right', { weight: 'bold' })}</span>`,
+    `<span class="status">${esc(label)}${href ? sprite.icon('phosphor:arrow-up-right', { weight: 'bold' }) : ''}</span>`,
+    '<span class="card-meta">',
+    hasSecondaryRepo ? `<a class="repo-pill" href="${esc(repoHref)}" aria-label="${esc(p.title)} source on GitHub">${sprite.icon('github')}<span>Source</span></a>` : '',
     metric ? `<span class="metric">${metric}</span>` : '',
+    '</span>',
     '</div>',
   ].join('');
-  if (!wide) return `<a class="card reveal" href="${esc(href)}">${text}<span class="glare" aria-hidden="true"></span></a>`;
+  const stagger = (index % 4) * 55;
+  const attrs = `id="card-${esc(p.id)}" data-id="${esc(p.id)}" data-cats="${esc(cats.join(' '))}" data-techs="${esc(techs.join(','))}" style="--stagger:${stagger}ms"`;
+  if (!wide) {
+    return `<article class="card reveal" ${attrs}>${text}<span class="glare" aria-hidden="true"></span></article>`;
+  }
   return [
-    `<a class="card card-wide${p.flip ? ' flip' : ''} reveal" href="${esc(href)}">`,
+    `<article class="card card-wide${flip ? ' flip' : ''} reveal" ${attrs}>`,
     `<div class="card-text">${text}</div>`,
-    `<div class="shot"><img src="${img}" width="960" height="600" loading="lazy" decoding="async" alt="Screenshot of ${esc(p.title)}"></div>`,
-    '<span class="glare" aria-hidden="true"></span></a>',
+    '<div class="shot">',
+    `<img src="${img}" width="960" height="600" loading="lazy" decoding="async" alt="Screenshot of ${esc(p.title)}">`,
+    `<button type="button" class="shot-zoom" data-zoom-src="${img}" aria-label="Zoom screenshot of ${esc(p.title)}">${sprite.icon('phosphor:arrows-out-simple', { weight: 'bold' })}<span>1:1</span></button>`,
+    '</div>',
+    '<span class="glare" aria-hidden="true"></span></article>',
   ].join('');
 }
 
-function keyboard(stack) {
+function keyboard(stack, techCounts, sprite) {
   const maxKeys = Math.max(...stack.map((row) => row.keys.length));
-  const rows = stack.map((row) => {
-    const keys = row.keys.map((raw) => {
+  const rows = stack.map((row, ri) => {
+    const keys = row.keys.map((raw, ci) => {
       const spec = typeof raw === 'string' ? { icon: raw } : raw;
       const label = spec.label || loadIcon(spec.icon).title || spec.icon;
-      return `<div class="key" role="listitem" aria-label="${esc(label)}"><span class="cap">${icon(spec.icon)}<span class="lbl">${esc(label)}</span></span></div>`;
+      const techKey = (typeof raw === 'string' ? raw : spec.label || spec.icon).toLowerCase();
+      const count = techCounts.get(techKey) || 0;
+      return (
+        `<button type="button" class="key" role="listitem" data-tech="${esc(techKey)}" data-label="${esc(label)}" data-count="${count}" data-row="${ri}" data-col="${ci}" aria-label="${esc(label)}${count ? `, ${count} projects` : ''}">` +
+        `<span class="cap">${sprite.icon(spec.icon)}<span class="lbl">${esc(label)}</span></span>` +
+        '</button>'
+      );
     });
     return (
       `<div class="kb-row" style="--keys:${maxKeys}">` +
-      `<div class="key mod" aria-hidden="true"><span class="cap"><span class="mod-label">${esc(row.row.toUpperCase())}</span>${icon('phosphor:arrow-right', { weight: 'bold' })}</span></div>` +
+      `<div class="key mod" aria-hidden="true"><span class="cap"><span class="mod-label">${esc(row.row.toUpperCase())}</span>${sprite.icon('phosphor:arrow-right', { weight: 'bold' })}</span></div>` +
       keys.join('') +
       '</div>'
     );
   });
-  return `<div class="kb reveal"><div class="kb-well" role="list" aria-label="Tech stack">${rows.join('')}</div></div>`;
+  return [
+    '<div class="kb reveal">',
+    `<div class="kb-well" role="list" aria-label="Tech stack">${rows.join('')}</div>`,
+    '<div class="kb-bar" data-kb-bar aria-live="polite">',
+    '<span class="kb-hint mono"><span class="accent">&gt;</span> Click any key to inspect matching projects</span>',
+    '</div>',
+    '</div>',
+  ].join('');
 }
 
 export async function buildSite(profile, projects, { root, metaFor, heroSvg, contribFile }) {
   const src = path.join(root, 'site', 'src');
   const dist = path.join(root, 'site', 'dist');
+  const brandDir = path.join(root, 'media', 'brand');
   // Dọn bên trong chứ không xoá thư mục: wrangler dev đang theo dõi nó thì Windows không cho xoá.
   fs.mkdirSync(dist, { recursive: true });
   for (const f of fs.readdirSync(dist)) fs.rmSync(path.join(dist, f), { recursive: true, force: true });
@@ -137,39 +281,88 @@ export async function buildSite(profile, projects, { root, metaFor, heroSvg, con
     faces.push(`@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/fonts/${woff2}) format('woff2')}`);
   }
 
-  // Ảnh chụp màn hình cho thẻ rộng.
+  // Bộ nhận diện thương hiệu Wyatt: favicon SVG/ICO, apple-touch-icon và bản 3D kim loại WebP.
+  const brandSvg = fs.readFileSync(path.join(brandDir, 'wyatt-mark.svg'), 'utf8');
+  out('favicon.svg', brandSvg);
+  out('favicon.ico', fs.readFileSync(path.join(brandDir, 'wyatt-favicon.ico')));
+  out('apple-touch-icon.png', fs.readFileSync(path.join(brandDir, 'wyatt-icon-180.png')));
+  const brandPngBuf = fs.readFileSync(path.join(brandDir, 'wyatt-icon-512.png'));
+  const brandWebp = await sharp(brandPngBuf).resize(240, 240, { fit: 'cover' }).webp({ quality: 88 }).toBuffer();
+  const brandLogoName = `img/wyatt-logo-${hash(brandWebp)}.webp`;
+  out(brandLogoName, brandWebp);
+
+  // Ảnh chụp màn hình cho thẻ rộng và phân loại dự án.
   const images = {};
+  const flipMap = new Map();
+  const catMap = new Map();
+  const techMap = new Map();
+  const catCounts = new Map(CATEGORIES.map((c) => [c.id, 0]));
+  const techCounts = new Map();
   let wideIndex = 0;
+
   for (const p of projects) {
+    const cats = classifyProject(p);
+    const techs = projectTechs(p);
+    catMap.set(p.id, cats);
+    techMap.set(p.id, techs);
+    catCounts.set('all', (catCounts.get('all') || 0) + 1);
+    for (const c of cats) catCounts.set(c, (catCounts.get(c) || 0) + 1);
+    for (const t of techs) techCounts.set(t, (techCounts.get(t) || 0) + 1);
+
     if (p.size !== 'wide' || !p.image) continue;
-    p.flip = wideIndex++ % 2 === 1;
+    flipMap.set(p.id, wideIndex++ % 2 === 1);
     const buf = await sharp(path.join(root, p.image)).resize(960, 600, { fit: 'cover', position: 'left top' }).webp({ quality: 82 }).toBuffer();
     const name = `img/${p.id}-${hash(buf)}.webp`;
     out(name, buf);
     images[p.id] = `/${name}`;
   }
 
-  // Biểu đồ đóng góp 3D (do Actions tạo), favicon, ảnh xem trước khi chia sẻ.
-  let contrib = '';
+  // Biểu đồ đóng góp 3D (bản auto + bản dark/light riêng khi người dùng gạt tay).
+  let contrib = null;
   if (contribFile && fs.existsSync(contribFile)) {
-    const buf = fs.readFileSync(contribFile);
-    contrib = `/img/contrib-${hash(buf)}.svg`;
-    out(contrib.slice(1), buf);
+    const rawSvg = fs.readFileSync(contribFile, 'utf8');
+    const { light, dark } = splitContribThemes(rawSvg);
+    const autoName = `img/contrib-${hash(rawSvg)}.svg`;
+    const darkName = `img/contrib-dark-${hash(dark)}.svg`;
+    const lightName = `img/contrib-light-${hash(light)}.svg`;
+    out(autoName, rawSvg);
+    out(darkName, dark);
+    out(lightName, light);
+    contrib = { auto: `/${autoName}`, dark: `/${darkName}`, light: `/${lightName}` };
   }
-  const favicon = cubeSvg(['#C4F25A', '#6E8A35', '#3F5320']).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-  out('favicon.svg', favicon);
-  out('apple-touch-icon.png', await sharp(Buffer.from(favicon)).resize(160, 160).extend({ top: 10, bottom: 10, left: 10, right: 10, background: '#0A0C0F' }).png().toBuffer());
+
+  // Ảnh xem trước khi chia sẻ (og.png 1200x630): nền obsidian + hero.svg Steel-Cyan + huy hiệu Wyatt 3D.
   const heroPng = await sharp(Buffer.from(flattenSvg(heroSvg))).png().toBuffer();
+  const ogEmblem = await sharp(brandPngBuf)
+    .resize(76, 76)
+    .composite([
+      {
+        input: Buffer.from('<svg width="76" height="76"><rect width="76" height="76" rx="18" fill="#fff"/></svg>'),
+        blend: 'dest-in',
+      },
+    ])
+    .png()
+    .toBuffer();
   out(
     'og.png',
-    await sharp({ create: { width: 1200, height: 630, channels: 4, background: '#0A0C0F' } })
-      .composite([{ input: heroPng, top: 95, left: 0 }])
+    await sharp({ create: { width: 1200, height: 630, channels: 4, background: THEMES.dark.bg } })
+      .composite([
+        { input: heroPng, top: 95, left: 0 },
+        { input: ogEmblem, top: 18, left: 1104 },
+      ])
       .png()
       .toBuffer(),
   );
 
-  // CSS và JS: tên tệp kèm mã băm để trình duyệt luôn lấy bản mới.
-  const css = faces.join('') + themeVars() + fs.readFileSync(path.join(src, 'style.css'), 'utf8') + nameShadowCss();
+  // CSS và JS: tên tệp kèm mã băm để trình duyệt luôn lấy bản mới; rút gọn comment/khoảng trắng CSS.
+  const rawCss = fs
+    .readFileSync(path.join(src, 'style.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{}:;,>~])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+  const css = faces.join('') + themeVars() + rawCss + nameShadowCss();
   const cssName = `style-${hash(css)}.css`;
   out(cssName, css);
   const geo = fs.readFileSync(path.join(root, 'scripts', 'lib', 'geo.mjs'), 'utf8');
@@ -179,23 +372,246 @@ export async function buildSite(profile, projects, { root, metaFor, heroSvg, con
   const appName = `app-${hash(app)}.js`;
   out(appName, app);
 
+  // Đoạn script nhỏ đọc theme đã lưu trước khi vẽ khung đầu tiên (tránh chớp màu, khớp CSP bằng sha256).
+  const themeInitJs =
+    "try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}";
+  const themeInitHash = createHash('sha256').update(themeInitJs).digest('base64');
+
+  const sprite = new IconSprite();
   const year = new Date().getFullYear();
   const description = `${profile.tagline} ${profile.intro.split('. ')[1] || ''}`.trim();
   const title = `${profile.name}, fullstack developer`;
   const github = `https://github.com/${profile.username}`;
   // Nút Website trỏ về chính trang này nên bỏ đi.
   const socials = (profile.socials || []).filter((s) => s.url.replace(/\/$/, '') !== SITE_URL);
+  const emailSocial = socials.find((s) => s.url.startsWith('mailto:'));
+  const emailAddress = emailSocial ? emailSocial.url.slice('mailto:'.length) : '';
+
+  const totalShipped = projects.length + (profile.more || []).length;
+  const openSourceCount = projects.filter((p) => p.status === 'open-source').length + (profile.more || []).length;
+  const liveAndReleaseCount = projects.filter((p) => ['production', 'live', 'release'].includes(p.status)).length;
+  const stackKeyCount = (profile.stack || []).reduce((acc, r) => acc + r.keys.length, 0);
+
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: profile.name,
     alternateName: profile.username,
     url: SITE_URL,
+    image: `${SITE_URL}/${brandLogoName}`,
     jobTitle: 'Fullstack developer',
     address: { '@type': 'PostalAddress', addressLocality: 'Ho Chi Minh City', addressCountry: 'VN' },
     sameAs: [github, ...socials.map((s) => s.url).filter((u) => u.startsWith('http'))],
   };
   const lead = esc(profile.tagline).replace(/(Windows tools|web apps)/g, '<em>$1</em>');
+
+  const bentoHtml = `
+<section class="bento-wrap wrap" aria-label="Overview">
+<div class="bento-grid">
+  <div class="bento-card bento-mission reveal" style="--stagger:0ms">
+    <div class="bento-brand-row">
+      <div class="brand-emblem">
+        <img src="/${brandLogoName}" width="72" height="72" decoding="async" alt="${esc(profile.name)} brand monogram">
+      </div>
+      <div class="bento-brand-meta">
+        <span class="bento-kicker mono">${esc(profile.name.toUpperCase())} · BRAND IDENTITY</span>
+        <span class="status-pill mono"><span class="pulse-dot" aria-hidden="true"></span>Available · Ho Chi Minh City</span>
+      </div>
+    </div>
+    <p class="lead">${lead}</p>
+    <p class="intro">${esc(profile.intro.trim())}</p>
+    <span class="glare" aria-hidden="true"></span>
+  </div>
+  <div class="bento-card bento-stats reveal" style="--stagger:80ms">
+    <div class="bento-head mono">${sprite.icon('phosphor:sparkle', { weight: 'duotone' })}<span>Shipped footprint</span></div>
+    <div class="stat-grid">
+      <div class="stat-item"><span class="stat-num" data-countup="${totalShipped}">${totalShipped}</span><span class="stat-lbl mono">Projects</span></div>
+      <div class="stat-item"><span class="stat-num" data-countup="${liveAndReleaseCount}">${liveAndReleaseCount}</span><span class="stat-lbl mono">Live &amp; Releases</span></div>
+      <div class="stat-item"><span class="stat-num" data-countup="${openSourceCount}">${openSourceCount}</span><span class="stat-lbl mono">Open Source</span></div>
+      <div class="stat-item"><span class="stat-num" data-countup="${stackKeyCount}">${stackKeyCount}</span><span class="stat-lbl mono">Core Tools</span></div>
+    </div>
+    <span class="glare" aria-hidden="true"></span>
+  </div>
+  <div class="bento-card bento-domains reveal" style="--stagger:140ms">
+    <div class="bento-head mono">${sprite.icon('phosphor:compass', { weight: 'duotone' })}<span>Focus areas</span></div>
+    <div class="domain-list">
+      ${CATEGORIES.slice(1)
+        .map(
+          (c) =>
+            `<button type="button" class="domain-pill" data-jump-filter="${c.id}"><span>${esc(c.label)}</span><span class="mono">${catCounts.get(c.id) || 0}</span></button>`,
+        )
+        .join('')}
+    </div>
+    <div class="bento-foot mono">
+      <span class="loc-line">${sprite.icon('phosphor:map-pin', { weight: 'bold' })}<span>VN · <time data-clock>UTC+7</time></span></span>
+      <button type="button" class="mini-cmd" data-open-cmd>Quick menu <kbd>Ctrl K</kbd></button>
+    </div>
+    <span class="glare" aria-hidden="true"></span>
+  </div>
+</div>
+</section>`;
+
+  const filterBar = [
+    '<div class="filter-bar reveal" role="toolbar" aria-label="Filter projects">',
+    ...CATEGORIES.map(
+      (c, i) =>
+        `<button type="button" class="filter-pill${i === 0 ? ' active' : ''}" data-filter="${c.id}" aria-pressed="${i === 0 ? 'true' : 'false'}">${esc(c.label)}<span class="cnt">${catCounts.get(c.id) || 0}</span></button>`,
+    ),
+    '<button type="button" class="filter-pill filter-tech" data-clear-tech hidden></button>',
+    '</div>',
+  ].join('');
+
+  const cardsHtml = projects
+    .map((p, index) =>
+      projectCard(
+        p,
+        metaFor(p),
+        images[p.id],
+        { flip: Boolean(flipMap.get(p.id)), cats: catMap.get(p.id), techs: techMap.get(p.id), index },
+        sprite,
+      ),
+    )
+    .join('');
+
+  const kbHtml = keyboard(profile.stack || [], techCounts, sprite);
+
+  const contactBtns = socials
+    .map((s) => {
+      if (s.url.startsWith('mailto:')) {
+        return (
+          `<span class="email-group">` +
+          `<a class="btn" data-magnetic href="${esc(s.url)}">${sprite.icon(s.icon)}${esc(s.label)}</a>` +
+          `<button type="button" class="btn copy-btn" data-magnetic data-copy="${esc(emailAddress)}" aria-label="Copy email address">${sprite.icon('phosphor:copy', { weight: 'bold', cls: 'ico-copy' })}${sprite.icon('phosphor:check', { weight: 'bold', cls: 'ico-done' })}<span>Copy</span></button>` +
+          `</span>`
+        );
+      }
+      return `<a class="btn" data-magnetic href="${esc(s.url)}">${sprite.icon(s.icon)}${esc(s.label)}</a>`;
+    })
+    .join('');
+
+  // Dữ liệu cho Command Palette (Ctrl+K), chỉ parse khi người dùng mở hộp lệnh.
+  const cmdItems = [
+    { group: 'Navigate', title: 'Selected work', sub: '#work', action: 'jump', value: '#work' },
+    { group: 'Navigate', title: 'Tech stack keyboard', sub: '#stack', action: 'jump', value: '#stack' },
+    ...(contrib ? [{ group: 'Navigate', title: 'Contribution activity', sub: '#activity', action: 'jump', value: '#activity' }] : []),
+    { group: 'Navigate', title: 'Contact & socials', sub: '#contact', action: 'jump', value: '#contact' },
+    { group: 'Actions', title: 'Toggle Dark / Light theme', sub: 'Switch appearance', action: 'theme', value: '' },
+    { group: 'Actions', title: 'Toggle tactile key sounds', sub: 'Web Audio click', action: 'sound', value: '' },
+    ...(emailAddress ? [{ group: 'Actions', title: `Copy email (${emailAddress})`, sub: 'Clipboard', action: 'copy', value: emailAddress }] : []),
+    ...CATEGORIES.slice(1).map((c) => ({
+      group: 'Filter work',
+      title: `Filter: ${c.label}`,
+      sub: `${catCounts.get(c.id) || 0} projects`,
+      action: 'filter',
+      value: c.id,
+    })),
+    ...projects.map((p) => {
+      const href = p.link || (p.repo ? `https://github.com/${p.repo}` : '');
+      return {
+        group: 'Projects',
+        title: p.title,
+        sub: (p.tags || []).slice(0, 3).join(' · '),
+        ...(href ? { href } : { action: 'jump', value: `#card-${p.id}` }),
+        keywords: `${p.description} ${(p.tags || []).join(' ')}`,
+      };
+    }),
+    ...(profile.more || []).map((m) => ({
+      group: 'More projects',
+      title: m.title,
+      sub: m.repo || m.link || '',
+      href: m.link || `https://github.com/${m.repo}`,
+      keywords: m.description,
+    })),
+  ];
+
+  const mainHtml = `
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap">
+<a class="brand" href="#top" aria-label="${esc(profile.name)}, back to top">${sprite.brandMark('brand-svg')}<span>${esc(profile.username.toLowerCase())}</span></a>
+<nav class="nav-links" aria-label="Sections"><a href="#work" data-nav="work">Work</a><a href="#stack" data-nav="stack">Stack</a>${contrib ? '<a href="#activity" data-nav="activity">Activity</a>' : ''}<a class="keep" href="#contact" data-nav="contact">Contact</a></nav>
+<div class="nav-actions">
+<button type="button" class="icon-btn cmd-trigger" data-magnetic data-open-cmd aria-label="Open command palette (Ctrl+K)" title="Command palette (Ctrl+K)">${sprite.icon('phosphor:terminal', { weight: 'bold' })}<kbd>Ctrl K</kbd></button>
+<button type="button" class="icon-btn sound-btn" data-magnetic data-sound-toggle aria-label="Toggle tactile sound effects" aria-pressed="false" title="Toggle tactile key sounds (off)">${sprite.icon('phosphor:speaker-simple-slash', { weight: 'bold', cls: 'ico-muted' })}${sprite.icon('phosphor:speaker-simple-high', { weight: 'bold', cls: 'ico-sound' })}</button>
+<button type="button" class="icon-btn theme-btn" data-magnetic data-theme-toggle aria-label="Toggle color theme" title="Toggle Dark / Light theme">${sprite.icon('phosphor:sun', { weight: 'bold', cls: 'ico-sun' })}${sprite.icon('phosphor:moon', { weight: 'bold', cls: 'ico-moon' })}</button>
+<a class="icon-btn" data-magnetic href="${github}" aria-label="GitHub" title="GitHub">${sprite.icon('github')}</a>
+</div>
+</div><span class="nav-progress" aria-hidden="true"></span></header>
+<main id="main">
+<section class="hero wrap" id="top">
+<div class="hero-copy">
+<div class="hero-brand-bar">
+<span class="hero-mark"><img src="/${brandLogoName}" width="40" height="40" decoding="async" alt="" aria-hidden="true"></span>
+<button type="button" class="whoami whoami-btn" data-open-cmd aria-label="~/${esc(profile.username.toLowerCase())} $ whoami — Open command palette"><span class="accent" data-scramble="~/${esc(profile.username.toLowerCase())}">~/${esc(profile.username.toLowerCase())}</span> <span data-scramble="$ whoami">$ whoami</span><kbd class="whoami-kbd">Ctrl K</kbd></button>
+</div>
+<h1 class="name" data-name>${esc(profile.name.toUpperCase())}</h1>
+<p class="typing mono"><span class="accent">&gt;</span> <span data-typing data-roles="${esc(JSON.stringify(profile.roles))}">${esc(profile.roles[0])}</span><span class="caret" aria-hidden="true"></span></p>
+<div class="ctas"><a class="btn primary" data-magnetic href="#work">View work</a><a class="btn" data-magnetic href="${github}">${sprite.icon('github')}GitHub</a></div>
+</div>
+<div class="hero-orb"><canvas id="orb" role="img" aria-label="A rotating steel and cyan geodesic sphere. Drag to spin it."></canvas></div>
+</section>
+${bentoHtml}
+<section class="section wrap" id="work">
+<h2 class="section-title">${sprite.brandMark()}Selected work</h2>
+${filterBar}
+<div class="work-grid" data-work-grid>${cardsHtml}</div>
+${
+  profile.more && profile.more.length
+    ? `<div class="more reveal"><h3>More projects</h3><ul>${profile.more
+        .map(
+          (m) =>
+            `<li><a href="${esc(m.repo ? `https://github.com/${m.repo}` : m.link)}">${esc(m.title)}</a>${
+              m.link && m.repo ? `<a class="demo" href="${esc(m.link)}">live demo</a>` : ''
+            }<p>${esc(m.description)}</p></li>`,
+        )
+        .join('')}</ul></div>`
+    : ''
+}
+</section>
+<section class="section wrap" id="stack">
+<h2 class="section-title">${sprite.brandMark()}Stack</h2>
+${kbHtml}
+</section>
+${
+  contrib
+    ? `<section class="section wrap" id="activity">
+<h2 class="section-title">${sprite.brandMark()}Activity</h2>
+<img class="contrib reveal" src="${contrib.auto}" data-contrib-auto="${contrib.auto}" data-contrib-dark="${contrib.dark}" data-contrib-light="${contrib.light}" width="1280" height="850" loading="lazy" decoding="async" alt="3D contribution calendar of ${esc(profile.username)} over the last year">
+<a class="link-arrow" href="${github}">Everything else is on GitHub${sprite.icon('phosphor:arrow-up-right', { weight: 'bold' })}</a>
+</section>`
+    : ''
+}
+<section class="section wrap contact" id="contact">
+<h2 class="section-title">${sprite.brandMark()}Contact</h2>
+<p class="lead reveal">Have a project or a role in mind? <em>Send me a message.</em></p>
+<div class="socials reveal">${contactBtns}</div>
+</section>
+</main>
+<footer class="footer"><div class="wrap">
+<span class="footer-brand">${sprite.brandMark('footer-mark')}<span>${esc(profile.quote || '')}</span></span>
+<span>&copy; ${year} ${esc(profile.name)}. <a href="${github}/${profile.username}">Source of this site</a></span>
+</div></footer>
+<dialog class="modal cmd-dialog" id="cmd" aria-label="Command palette">
+<div class="cmd-head">
+${sprite.icon('phosphor:magnifying-glass', { weight: 'bold', cls: 'cmd-ico' })}
+<input type="text" id="cmd-input" placeholder="Jump to project, filter, toggle theme, copy email..." autocomplete="off" spellcheck="false">
+<button type="button" class="modal-close" data-close-dialog aria-label="Close">${sprite.icon('phosphor:x', { weight: 'bold' })}</button>
+</div>
+<div class="cmd-list" id="cmd-list" role="listbox"></div>
+<div class="cmd-foot mono"><span>&uarr;&darr; navigate</span><span>&crarr; select</span><span>esc close</span></div>
+</dialog>
+<dialog class="modal lightbox" id="lightbox" aria-label="Project screenshot">
+<div class="lb-head">
+<div><strong id="lb-title"></strong><span class="mono" id="lb-sub"></span></div>
+<div class="lb-actions"><a class="btn primary lb-open" id="lb-link" href="#">Open</a><button type="button" class="modal-close" data-close-dialog aria-label="Close">${sprite.icon('phosphor:x', { weight: 'bold' })}</button></div>
+</div>
+<figure class="lb-body"><img id="lb-img" src="" alt="" width="960" height="600"><figcaption id="lb-desc"></figcaption></figure>
+</dialog>
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="cmd-data">${escJson(cmdItems)}</script>`;
+
+  const spriteSvg = sprite.externalSvg();
+  const spriteName = `img/icons-${hash(spriteSvg)}.svg`;
+  out(spriteName, spriteSvg);
 
   const html = `<!doctype html>
 <html lang="en">
@@ -217,72 +633,16 @@ export async function buildSite(profile, projects, { root, metaFor, heroSvg, con
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/unbounded-800.woff2" as="font" type="font/woff2" crossorigin>
+<script>${themeInitJs}</script>
 <link rel="stylesheet" href="/${cssName}">
 <script type="module" src="/${appName}"></script>
-<script type="application/ld+json">${JSON.stringify(person)}</script>
+<script type="application/ld+json">${escJson(person)}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav"><div class="wrap">
-<a class="brand" href="#top" aria-label="${esc(profile.name)}, back to top">${cubeCss()}<span>${esc(profile.username.toLowerCase())}</span></a>
-<nav class="nav-links" aria-label="Sections"><a href="#work">Work</a><a href="#stack">Stack</a><a href="#activity">Activity</a><a class="keep" href="#contact">Contact</a></nav>
-<a class="icon-btn" href="${github}" aria-label="GitHub">${icon('github')}</a>
-</div></header>
-<main id="main">
-<section class="hero wrap" id="top">
-<div class="hero-copy">
-<p class="whoami"><span class="accent">~/${esc(profile.username.toLowerCase())}</span> $ whoami</p>
-<h1 class="name" data-name>${esc(profile.name.toUpperCase())}</h1>
-<p class="typing mono"><span class="accent">&gt;</span> <span data-typing data-roles="${esc(JSON.stringify(profile.roles))}">${esc(profile.roles[0])}</span><span class="caret" aria-hidden="true"></span></p>
-<div class="ctas"><a class="btn primary" href="#work">View work</a><a class="btn" href="${github}">${icon('github')}GitHub</a></div>
-</div>
-<div class="hero-orb"><canvas id="orb" role="img" aria-label="A rotating geodesic sphere. Drag to spin it."></canvas></div>
-</section>
-<section class="about wrap">
-<p class="lead reveal">${lead}</p>
-<p class="intro reveal">${esc(profile.intro.trim())}</p>
-</section>
-<section class="section wrap" id="work">
-<h2 class="section-title">${cubeCss()}Selected work</h2>
-<div class="work-grid">${projects.map((p) => projectCard(p, metaFor(p), images[p.id])).join('')}</div>
-${
-  profile.more && profile.more.length
-    ? `<div class="more reveal"><h3>More projects</h3><ul>${profile.more
-        .map(
-          (m) =>
-            `<li><a href="${esc(m.repo ? `https://github.com/${m.repo}` : m.link)}">${esc(m.title)}</a>${
-              m.link && m.repo ? `<a class="demo" href="${esc(m.link)}">live demo</a>` : ''
-            }<p>${esc(m.description)}</p></li>`,
-        )
-        .join('')}</ul></div>`
-    : ''
-}
-</section>
-<section class="section wrap" id="stack">
-<h2 class="section-title">${cubeCss()}Stack</h2>
-${keyboard(profile.stack || [])}
-</section>
-${
-  contrib
-    ? `<section class="section wrap" id="activity">
-<h2 class="section-title">${cubeCss()}Activity</h2>
-<img class="contrib reveal" src="${contrib}" width="1280" height="850" loading="lazy" decoding="async" alt="3D contribution calendar of ${esc(profile.username)} over the last year">
-<a class="link-arrow" href="${github}">Everything else is on GitHub${icon('phosphor:arrow-up-right', { weight: 'bold' })}</a>
-</section>`
-    : ''
-}
-<section class="section wrap contact" id="contact">
-<h2 class="section-title">${cubeCss()}Contact</h2>
-<p class="lead reveal">Have a project or a role in mind? <em>Send me a message.</em></p>
-<div class="socials reveal">${socials.map((s) => `<a class="btn" href="${esc(s.url)}">${icon(s.icon)}${esc(s.label)}</a>`).join('')}</div>
-</section>
-</main>
-<footer class="footer"><div class="wrap">
-<span>${esc(profile.quote || '')}</span>
-<span>&copy; ${year} ${esc(profile.name)}. <a href="${github}/${profile.username}">Source of this site</a></span>
-</div></footer>
+${sprite.inlineBrandSprite()}${mainHtml.replaceAll('__SPRITE_URL__', `/${spriteName}`)}
 </body>
 </html>
 `;
@@ -290,7 +650,7 @@ ${
 
   out(
     '404.html',
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/${cssName}"></head><body><main class="wrap" style="min-height:100dvh;display:grid;place-content:center;gap:24px;text-align:center"><p class="whoami"><span class="accent">~/${esc(profile.username.toLowerCase())}</span> $ cd ./this-page</p><h1 class="name" style="font-size:clamp(56px,12vw,120px)">404</h1><p class="intro" style="margin-inline:auto">This page does not exist.</p><p><a class="btn primary" href="/">Back home</a></p></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><script>${themeInitJs}</script><link rel="stylesheet" href="/${cssName}"></head><body><main class="wrap" style="min-height:100dvh;display:grid;place-content:center;gap:24px;text-align:center"><p class="whoami"><span class="accent">~/${esc(profile.username.toLowerCase())}</span> $ cd ./this-page</p><h1 class="name" style="font-size:clamp(56px,12vw,120px)">404</h1><p class="intro" style="margin-inline:auto">This page does not exist.</p><p><a class="btn primary" href="/">Back home</a></p></main></body></html>`,
   );
 
   out('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
@@ -305,8 +665,8 @@ ${
       '  X-Content-Type-Options: nosniff',
       '  Referrer-Policy: strict-origin-when-cross-origin',
       '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
-      // Cloudflare Web Analytics tự chèn beacon từ cloudflareinsights.com.
-      "  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      // Cloudflare Web Analytics tự chèn beacon từ cloudflareinsights.com; script đổi theme dùng sha256.
+      `  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-${themeInitHash}' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       '/fonts/*',
       '  Cache-Control: public, max-age=31536000, immutable',
       '/img/*',

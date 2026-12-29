@@ -69,8 +69,8 @@ if (want('contrib') && fs.existsSync(path.join(ROOT, contribFile))) {
     const m = svg.match(/<svg[^>]*width="(\d+)" height="(\d+)"/);
     const [w, h] = m ? [Number(m[1]), Number(m[2])] : [1280, 850];
     const border =
-      `<rect data-polished="1" x="1" y="1" width="${w - 2}" height="${h - 2}" rx="29" fill="none" stroke="#D9DEE5" stroke-width="2"/>` +
-      '<style>@media (prefers-color-scheme:dark){[data-polished]{stroke:#262B33}}</style>';
+      `<rect data-polished="1" x="1" y="1" width="${w - 2}" height="${h - 2}" rx="29" fill="none" stroke="#D7E0EB" stroke-width="2"/>` +
+      '<style>@media (prefers-color-scheme:dark){[data-polished]{stroke:#252C3A}}</style>';
     svg = svg
       .replace(/<rect x="0" y="0" width="(\d+)" height="(\d+)" class="fill-bg">/, '<rect x="0" y="0" width="$1" height="$2" rx="30" class="fill-bg">')
       .replace(/<\/svg>\s*$/, `${border}</svg>`);

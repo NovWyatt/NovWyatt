@@ -68,6 +68,31 @@ projects:
     tags: [TypeScript, Cloudflare Workers, Hono, D1, R2, Vite]
 
 
+  - id: bunbo-donate
+    title: Bún Bò Donate
+    subtitle: bunbone.wyattos.cyou · Live site
+    link: https://bunbone.wyattos.cyou
+    size: half
+    icon: phosphor:bowl-steam
+    status: production
+    description: >-
+      Streamer donation platform on Cloudflare Workers: VietQR + SePay webhooks,
+      interactive 3D bowl (Three.js), TikTok LIVE voice alerts and AI moderation.
+    tags: [TypeScript, React, Three.js, Hono]
+
+
+  - id: bunbo-widgets
+    title: Bún Bò Widgets
+    subtitle: OBS & TikTok LIVE · Private Worker
+    size: half
+    icon: phosphor:broadcast
+    status: closed
+    description: >-
+      Live stream overlay suite for OBS and TikTok LIVE Studio: 5 switchable themes
+      (Valorant, Horror, Celestial, Fairy) synced in real time via a Worker.
+    tags: [TypeScript, React, Hono, Tailwind CSS]
+
+
   - id: bank-transfer-gateway
     title: Bank Transfer Gateway
     repo: NovWyatt/bank-transfer-gateway
@@ -186,6 +211,42 @@ projects:
     tags: [Python, PaddleOCR, DINOv2, FastAPI, Streamlit]
 
 
+  - id: wm
+    title: wm (Wrangler Manager)
+    repo: NovWyatt/wm
+    size: half
+    icon: phosphor:cloud
+    status: open-source
+    description: >-
+      Multi-account Cloudflare Wrangler CLI manager with isolated auth profiles,
+      project directory linking and account-id pinning to prevent wrong deploys.
+    tags: [Node.js, Cloudflare, Wrangler, CLI]
+
+
+  - id: cf-dashboard
+    title: cf-dashboard
+    repo: NovWyatt/cf-dashboard
+    size: half
+    icon: phosphor:gauge
+    status: open-source
+    description: >-
+      Self-hosted Cloudflare Worker monitoring account quotas, costs, error rates,
+      p99 CPU and D1 limits with Bearer API alerts for bots and Uptime Kuma.
+    tags: [JavaScript, Cloudflare Workers, API]
+
+
+  - id: key-sign
+    title: Key-Sign
+    repo: NovWyatt/key-sign
+    size: half
+    icon: phosphor:seal-check
+    status: open-source
+    description: >-
+      Multi-level procurement approval app in Laravel and Filament: amount-based tiers,
+      2FA TOTP signing, hash-chained audit logs and QR-verified PDF prints.
+    tags: [PHP, Laravel, Filament, PostgreSQL]
+
+
   - id: profile-lock
     title: ProfileLock
     repo: NovWyatt/ProfileLock
@@ -199,16 +260,29 @@ projects:
     tags: [C#, .NET 8, WinForms, Win32 API]
 
 
-  - id: wm
-    title: wm (Wrangler Manager)
-    repo: NovWyatt/wm
+  - id: fbtrace
+    title: FB Lookup
+    repo: NovWyatt/fbtrace
+    link: https://github.com/NovWyatt/fbtrace/releases/latest
     size: half
-    icon: phosphor:cloud
+    icon: phosphor:magnifying-glass
+    status: release
+    description: >-
+      Local-first Facebook UID lookup for names, public phones, emails and sites
+      without logging in: CLI, Vietnamese web UI and standalone Windows exe.
+    tags: [Python, CLI, Web UI, Windows]
+
+
+  - id: uuid-ads
+    title: FB Group Scraper
+    repo: NovWyatt/uuid-ads
+    size: half
+    icon: phosphor:users-three
     status: open-source
     description: >-
-      Multi-account Cloudflare Wrangler profile manager with account-id pinning
-      to prevent wrong-account deploys, plus a free-tier usage dashboard Worker.
-    tags: [Node.js, Cloudflare Workers, CLI]
+      Free, local-first browser extension for Brave, Chrome and Edge that captures
+      Facebook group members and exports to Excel, CSV or JSON—no key or server.
+    tags: [TypeScript, Browser Extension, Excel]
 
 # Danh sách gọn trong mục "More projects" (thu gọn, bấm để mở).
 more:
@@ -218,9 +292,6 @@ more:
   - title: go-usage
     repo: NovWyatt/go-usage
     description: OpenCode Go usage monitor (5h / weekly / monthly limits and new models) as a Desktop GUI plugin and CLI.
-  - title: Facebook Group Members Scraper
-    repo: NovWyatt/uuid-ads
-    description: Local-first browser extension (Brave, Chrome, Edge) that captures Facebook group members and exports to Excel, CSV or JSON.
   - title: IP Checker
     repo: NovWyatt/IP-Checker
     link: https://ip.wyattos.cyou
@@ -254,7 +325,7 @@ stack:
   - row: DATA
     keys:
       - mysql
-      - mariadb
+      - postgresql
       - sqlite
       - { label: SQL Server, icon: "phosphor:database" }
       - opencv
@@ -263,7 +334,7 @@ stack:
     keys:
       - git
       - githubactions
-      - electron
+      - docker
       - { label: Windows, icon: "phosphor:windows-logo" }
       - linux
       - kalilinux

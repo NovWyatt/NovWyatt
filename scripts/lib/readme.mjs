@@ -4,7 +4,7 @@ import { statusLabel } from './cards.mjs';
 
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const repoUrl = (repo) => `https://github.com/${repo}`;
-const projectUrl = (p) => p.link || (p.repo ? repoUrl(p.repo) : '#');
+const projectUrl = (p) => p.link || (p.repo ? repoUrl(p.repo) : '');
 
 export function renderReadme(profile, projects, { socialFiles, contribFile, metaFor, headings }) {
   const out = [];
@@ -50,7 +50,9 @@ export function renderReadme(profile, projects, { socialFiles, contribFile, meta
     const width = row.length === 1 && row[0].size === 'wide' ? '100%' : '49%';
     const cells = row.map((p) => {
       const alt = `${p.title}: ${p.description.trim()} (${statusLabel(p, metaFor(p))})`;
-      return `<a href="${attr(projectUrl(p))}"><img src="assets/projects/${p.id}.svg" width="${width}" alt="${attr(alt)}"></a>`;
+      const url = projectUrl(p);
+      const img = `<img src="assets/projects/${p.id}.svg" width="${width}" alt="${attr(alt)}">`;
+      return url ? `<a href="${attr(url)}">${img}</a>` : img;
     });
     // Hai thẻ phải nằm trên cùng một dòng, nếu không GitHub có thể chèn <br> giữa chúng.
     out.push(cells.join('&nbsp;'), '');
