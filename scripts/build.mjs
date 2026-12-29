@@ -1,6 +1,6 @@
 // Sinh README.md và toàn bộ ảnh trong assets/ từ profile.yml.
 // Chạy: npm run build   (cần Node 22+; số liệu GitHub lấy bằng PROFILE_TOKEN, GITHUB_TOKEN hoặc gh CLI nếu có)
-// Chỉ vẽ lại một phần: npm run build -- hero cards stack socials headings readme site
+// Chỉ vẽ lại một phần: npm run build -- hero cards stack socials headings donate readme site
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { renderHeading, renderSocial } from './lib/bits.mjs';
 import { renderHalfCard, renderWideCard } from './lib/cards.mjs';
+import { renderDonateCard } from './lib/donate.mjs';
 import { loadRepoMeta } from './lib/github.mjs';
 import { renderHero } from './lib/hero.mjs';
 import { renderReadme } from './lib/readme.mjs';
@@ -22,6 +23,8 @@ const want = (name) => !only.length || only.includes(name);
 const profile = YAML.parse(fs.readFileSync(path.join(ROOT, 'profile.yml'), 'utf8'));
 const fonts = loadFonts(path.join(ROOT, 'fonts'));
 const projects = (profile.projects || []).filter((p) => p.show !== false);
+const hasFeaturedFlag = projects.some((p) => p.featured === true);
+const readmeProjects = hasFeaturedFlag ? projects.filter((p) => p.featured === true) : projects;
 
 const written = [];
 function write(rel, content) {
@@ -39,7 +42,7 @@ if (want('hero')) write('assets/hero.svg', renderHero(profile, fonts));
 
 if (want('cards')) {
   let wide = 0;
-  for (const [i, p] of projects.entries()) {
+  for (const [i, p] of readmeProjects.entries()) {
     const svg = p.size === 'wide' ? await renderWideCard(p, metaFor(p), fonts, ROOT, i, wide++ % 2 === 1) : renderHalfCard(p, metaFor(p), fonts, i);
     write(`assets/projects/${p.id}.svg`, svg);
   }
@@ -51,14 +54,23 @@ if (want('socials')) {
   (profile.socials || []).forEach((s, i) => write(socialFiles[i], renderSocial(s, fonts)));
 }
 
-const headings = { work: 'assets/heading-work.svg', stack: 'assets/heading-stack.svg', activity: 'assets/heading-activity.svg' };
+const headings = {
+  work: 'assets/heading-work.svg',
+  stack: 'assets/heading-stack.svg',
+  activity: 'assets/heading-activity.svg',
+  support: 'assets/heading-support.svg',
+};
 if (want('headings')) {
   write(headings.work, renderHeading('Selected work', fonts, 0));
   write(headings.stack, renderHeading('Stack', fonts, 1));
   write(headings.activity, renderHeading('Activity', fonts, 2));
+  if (profile.donate) write(headings.support, renderHeading('Support', fonts, 3));
 }
 
 if (want('stack') && profile.stack) write('assets/stack.svg', renderStack(profile.stack, fonts));
+
+const donateFile = profile.donate ? 'assets/donate.svg' : '';
+if (want('donate') && profile.donate) write(donateFile, renderDonateCard(profile.donate, fonts));
 
 const contribFile = 'profile-3d-contrib/profile-wyatt.svg';
 // Bo góc và kẻ viền biểu đồ đóng góp 3D (do GitHub Actions tạo) cho đồng bộ với các khối khác.
@@ -79,7 +91,7 @@ if (want('contrib') && fs.existsSync(path.join(ROOT, contribFile))) {
 }
 
 if (want('readme')) {
-  write('README.md', renderReadme(profile, projects, { socialFiles, contribFile, metaFor, headings }) + '\n');
+  write('README.md', renderReadme(profile, projects, { socialFiles, contribFile, donateFile, metaFor, headings }) + '\n');
 }
 
 // Trang web wyattos.cyou (site/dist, không đưa vào git; đăng bằng npm run deploy).
@@ -89,9 +101,9 @@ if (want('site')) {
   written.push(`site/dist/ (${files.length} tệp)`);
 }
 
-// Xoá ảnh của dự án hoặc mạng xã hội đã bỏ khỏi profile.yml.
+// Xoá ảnh của dự án không còn hiện trực tiếp trên README hoặc mạng xã hội đã bỏ khỏi profile.yml.
 if (!only.length) {
-  const keep = new Set([...projects.map((p) => `${p.id}.svg`), ...socialFiles.map((f) => path.basename(f))]);
+  const keep = new Set([...readmeProjects.map((p) => `${p.id}.svg`), ...socialFiles.map((f) => path.basename(f))]);
   for (const dir of ['assets/projects', 'assets/social']) {
     const abs = path.join(ROOT, dir);
     if (!fs.existsSync(abs)) continue;

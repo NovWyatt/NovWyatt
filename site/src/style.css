@@ -1260,6 +1260,37 @@ section[id] {
   transform: translateY(-1px);
 }
 
+.work-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.more-btn {
+  height: 48px;
+  padding: 0 22px;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--raised) 92%, transparent), var(--surface));
+}
+
+.more-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.more-btn .ico-up {
+  display: none;
+}
+
+.more-btn[aria-expanded='true'] .ico-down {
+  display: none;
+}
+
+.more-btn[aria-expanded='true'] .ico-up {
+  display: block;
+}
+
 .more {
   margin-top: 56px;
 }
@@ -1499,6 +1530,250 @@ section[id] {
 .link-arrow svg {
   width: 16px;
   height: 16px;
+}
+
+/* ---------- ủng hộ / Donate VietQR ---------- */
+
+.donate-card {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 30px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--steelMid) 22%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--raised) 90%, transparent), var(--surface) 64%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--steelHi) 10%, transparent),
+    0 28px 56px -26px color-mix(in srgb, var(--edge) 80%, transparent);
+  transition: border-color 0.25s;
+}
+
+.donate-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.donate-card:hover .glare {
+  opacity: 1;
+}
+
+.donate-qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.qr-frame {
+  width: 100%;
+  max-width: 248px;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: #fbfbfd;
+  box-shadow: 0 14px 32px -16px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.donate-qr-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qr-caption {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.qr-dl-btn {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  box-shadow: 0 3px 0 var(--edge);
+}
+
+.donate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.donate-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.donate-head > div {
+  min-width: 0;
+}
+
+.donate-head h3 {
+  margin: 0;
+  font: 800 24px/1.2 'Unbounded', sans-serif;
+}
+
+.donate-info .desc {
+  margin: 0;
+  font-size: 16px;
+}
+
+.bank-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bank-field {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  min-width: 0;
+}
+
+.bank-lbl {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.bank-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.bank-stk {
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.bank-holder {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.mini-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text);
+  font: 600 12px 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.mini-copy svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+.mini-copy .ico-done {
+  display: none;
+}
+
+.mini-copy.copied {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mini-copy.copied .ico-copy {
+  display: none;
+}
+
+.mini-copy.copied .ico-done {
+  display: block;
+}
+
+.mini-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.donate-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset-pill {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: 600 13px 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.preset-pill:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+
+.preset-pill.active {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.donate-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 10px;
+}
+
+.field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.field-wrap input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: 500 13.5px 'JetBrains Mono', monospace;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.field-wrap input:focus {
+  border-color: var(--accent);
 }
 
 /* ---------- liên hệ ---------- */
@@ -1855,6 +2130,11 @@ section[id] {
   .card-wide.flip .card-text {
     order: 0;
   }
+
+  .donate-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1880,7 +2160,9 @@ section[id] {
 
   .work-grid,
   .more ul,
-  .domain-list {
+  .domain-list,
+  .bank-fields,
+  .donate-inputs {
     grid-template-columns: minmax(0, 1fr);
   }
 

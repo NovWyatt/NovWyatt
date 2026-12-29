@@ -9,6 +9,7 @@ import { metricText, statusLabel } from './cards.mjs';
 import { flattenSvg } from './flatten.mjs';
 import { loadIcon } from './icons.mjs';
 import { mix, THEMES } from './theme.mjs';
+import { buildVietQR, renderQrSvg } from './vietqr.mjs';
 
 const SITE_URL = 'https://wyattos.cyou';
 
@@ -190,7 +191,7 @@ function splitContribThemes(svgText) {
   return { light, dark };
 }
 
-function projectCard(p, meta, img, { flip, cats, techs, index }, sprite) {
+function projectCard(p, meta, img, { flip, cats, techs, index, extra }, sprite) {
   const wide = p.size === 'wide' && img;
   const label = statusLabel(p, meta);
   const metric = metricText(p, meta).replace(/\s{2,}/g, ' · ');
@@ -215,7 +216,8 @@ function projectCard(p, meta, img, { flip, cats, techs, index }, sprite) {
     '</div>',
   ].join('');
   const stagger = (index % 4) * 55;
-  const attrs = `id="card-${esc(p.id)}" data-id="${esc(p.id)}" data-cats="${esc(cats.join(' '))}" data-techs="${esc(techs.join(','))}" style="--stagger:${stagger}ms"`;
+  const extraAttrs = extra ? ' data-extra="true" hidden' : '';
+  const attrs = `id="card-${esc(p.id)}" data-id="${esc(p.id)}" data-cats="${esc(cats.join(' '))}" data-techs="${esc(techs.join(','))}" style="--stagger:${stagger}ms"${extraAttrs}`;
   if (!wide) {
     return `<article class="card reveal" ${attrs}>${text}<span class="glare" aria-hidden="true"></span></article>`;
   }
@@ -368,6 +370,20 @@ export async function buildSite(profile, projects, { root, metaFor, heroSvg, con
   const geo = fs.readFileSync(path.join(root, 'scripts', 'lib', 'geo.mjs'), 'utf8');
   const geoName = `geo-${hash(geo)}.js`;
   out(geoName, geo);
+
+  // Module VietQR chỉ tải lười (dynamic import) khi người dùng bấm mức tiền / tải QR PNG (0 KB lúc tải trang).
+  let vietqrName = '';
+  if (profile.donate) {
+    const uqrSrc = fs.readFileSync(path.join(root, 'node_modules', 'uqr', 'dist', 'index.mjs'), 'utf8');
+    const uqrName = `uqr-${hash(uqrSrc)}.js`;
+    out(uqrName, uqrSrc);
+    const vqrSrc = fs
+      .readFileSync(path.join(root, 'scripts', 'lib', 'vietqr.mjs'), 'utf8')
+      .replace("from 'uqr'", `from './${uqrName}'`);
+    vietqrName = `vietqr-${hash(vqrSrc)}.js`;
+    out(vietqrName, vqrSrc);
+  }
+
   const app = fs.readFileSync(path.join(src, 'app.js'), 'utf8').replace("from './geo.js'", `from './${geoName}'`);
   const appName = `app-${hash(app)}.js`;
   out(appName, app);
@@ -461,17 +477,103 @@ export async function buildSite(profile, projects, { root, metaFor, heroSvg, con
     '</div>',
   ].join('');
 
+  const hasFeatured = projects.some((p) => p.featured === true);
+  const extraProjectCount = hasFeatured ? projects.filter((p) => p.featured !== true).length : 0;
+
   const cardsHtml = projects
     .map((p, index) =>
       projectCard(
         p,
         metaFor(p),
         images[p.id],
-        { flip: Boolean(flipMap.get(p.id)), cats: catMap.get(p.id), techs: techMap.get(p.id), index },
+        {
+          flip: Boolean(flipMap.get(p.id)),
+          cats: catMap.get(p.id),
+          techs: techMap.get(p.id),
+          index,
+          extra: hasFeatured && p.featured !== true,
+        },
         sprite,
       ),
     )
     .join('');
+
+  const workToggleHtml =
+    extraProjectCount > 0
+      ? `<div class="work-more-wrap reveal" data-more-wrap>` +
+        `<button type="button" class="btn more-btn" data-toggle-more data-extra-count="${extraProjectCount}" data-total-count="${projects.length}" aria-expanded="false">` +
+        `<span data-more-label>Show all ${projects.length} projects (+${extraProjectCount} more)</span>` +
+        `${sprite.icon('phosphor:caret-down', { weight: 'bold', cls: 'ico-down' })}` +
+        `${sprite.icon('phosphor:caret-up', { weight: 'bold', cls: 'ico-up' })}` +
+        `</button></div>`
+      : '';
+
+  const donateHtml = profile.donate
+    ? (() => {
+        const d = profile.donate;
+        const staticPayload = buildVietQR({ bin: d.bin, accountNumber: d.accountNumber, amount: 0, note: d.defaultNote || '' });
+        const initialQr = renderQrSvg(staticPayload, {
+          cls: 'donate-qr-svg',
+          ariaLabel: `VietQR ${d.bank} ${d.accountName} ${d.accountNumber}`,
+        });
+        const presets = Array.isArray(d.presets) && d.presets.length ? d.presets : [20000, 50000, 100000, 200000];
+        const fmtK = (n) => (n >= 1000 ? `${n / 1000}k` : String(n));
+        return `
+<section class="section wrap donate-sec" id="donate" data-donate data-bin="${esc(d.bin)}" data-bank="${esc(d.bank)}" data-bank-code="${esc(d.bankCode || 'TCB')}" data-account="${esc(d.accountNumber)}" data-holder="${esc(d.accountName)}" data-default-note="${esc(d.defaultNote || 'Donate Wyatt')}" data-qr-mod="/${vietqrName}">
+<h2 class="section-title">${sprite.brandMark()}Support</h2>
+<div class="donate-card reveal">
+  <div class="donate-qr-panel">
+    <div class="qr-frame" data-qr-box>${initialQr}</div>
+    <p class="qr-caption mono" data-qr-caption>Open amount · VietQR NAPAS 247</p>
+    <button type="button" class="btn qr-dl-btn" data-qr-download>${sprite.icon('phosphor:download-simple', { weight: 'bold' })}<span>Save QR PNG</span></button>
+  </div>
+  <div class="donate-info">
+    <div class="donate-head">
+      <span class="tile">${sprite.icon('phosphor:coffee', { weight: 'duotone' })}</span>
+      <div>
+        <h3>${esc(d.title || 'Buy me a coffee')}</h3>
+        <p class="repo">${esc(d.bank)} (${esc(d.bankCode || 'TCB')}) · BIN ${esc(d.bin)} · VietQR</p>
+      </div>
+    </div>
+    <p class="desc">${esc(d.subtitle || '')}</p>
+    <div class="bank-fields">
+      <div class="bank-field">
+        <span class="bank-lbl mono">ACCOUNT NUMBER</span>
+        <div class="bank-val-row">
+          <strong class="bank-stk mono">${esc(d.accountNumber)}</strong>
+          <button type="button" class="mini-copy" data-copy="${esc(d.accountNumber)}" aria-label="Copy account number">${sprite.icon('phosphor:copy', { weight: 'bold', cls: 'ico-copy' })}${sprite.icon('phosphor:check', { weight: 'bold', cls: 'ico-done' })}<span>Copy STK</span></button>
+        </div>
+      </div>
+      <div class="bank-field">
+        <span class="bank-lbl mono">ACCOUNT HOLDER · BANK</span>
+        <div class="bank-val-row">
+          <span class="bank-holder mono">${esc(d.accountName)} · ${esc(d.bank)}</span>
+          <button type="button" class="mini-copy" data-copy="${esc(d.accountName)}" aria-label="Copy account holder name">${sprite.icon('phosphor:copy', { weight: 'bold', cls: 'ico-copy' })}${sprite.icon('phosphor:check', { weight: 'bold', cls: 'ico-done' })}<span>Copy</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="donate-controls">
+      <span class="bank-lbl mono">QUICK VIETQR AMOUNT (VND)</span>
+      <div class="preset-row" role="group" aria-label="Quick donation amounts">
+        <button type="button" class="preset-pill active" data-qr-amount="0" aria-pressed="true">Any</button>
+        ${presets
+          .map(
+            (amt) =>
+              `<button type="button" class="preset-pill" data-qr-amount="${amt}" aria-pressed="false">${fmtK(amt)}</button>`,
+          )
+          .join('')}
+      </div>
+      <div class="donate-inputs">
+        <label class="field-wrap"><span class="mono">Amount (₫)</span><input type="text" inputmode="numeric" placeholder="Custom e.g. 50000" data-qr-custom autocomplete="off"></label>
+        <label class="field-wrap"><span class="mono">Message</span><input type="text" maxlength="50" value="${esc(d.defaultNote || 'Donate Wyatt')}" placeholder="Donate Wyatt" data-qr-note autocomplete="off"></label>
+      </div>
+    </div>
+  </div>
+  <span class="glare" aria-hidden="true"></span>
+</div>
+</section>`;
+      })()
+    : '';
 
   const kbHtml = keyboard(profile.stack || [], techCounts, sprite);
 
@@ -494,9 +596,13 @@ export async function buildSite(profile, projects, { root, metaFor, heroSvg, con
     { group: 'Navigate', title: 'Selected work', sub: '#work', action: 'jump', value: '#work' },
     { group: 'Navigate', title: 'Tech stack keyboard', sub: '#stack', action: 'jump', value: '#stack' },
     ...(contrib ? [{ group: 'Navigate', title: 'Contribution activity', sub: '#activity', action: 'jump', value: '#activity' }] : []),
+    ...(profile.donate ? [{ group: 'Navigate', title: `Support / Donate (${profile.donate.bank})`, sub: '#donate', action: 'jump', value: '#donate' }] : []),
     { group: 'Navigate', title: 'Contact & socials', sub: '#contact', action: 'jump', value: '#contact' },
     { group: 'Actions', title: 'Toggle Dark / Light theme', sub: 'Switch appearance', action: 'theme', value: '' },
     { group: 'Actions', title: 'Toggle tactile key sounds', sub: 'Web Audio click', action: 'sound', value: '' },
+    ...(profile.donate
+      ? [{ group: 'Actions', title: `Copy ${profile.donate.bank} STK (${profile.donate.accountNumber})`, sub: profile.donate.accountName, action: 'copy', value: profile.donate.accountNumber }]
+      : []),
     ...(emailAddress ? [{ group: 'Actions', title: `Copy email (${emailAddress})`, sub: 'Clipboard', action: 'copy', value: emailAddress }] : []),
     ...CATEGORIES.slice(1).map((c) => ({
       group: 'Filter work',
@@ -528,7 +634,7 @@ export async function buildSite(profile, projects, { root, metaFor, heroSvg, con
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap">
 <a class="brand" href="#top" aria-label="${esc(profile.name)}, back to top">${sprite.brandMark('brand-svg')}<span>${esc(profile.username.toLowerCase())}</span></a>
-<nav class="nav-links" aria-label="Sections"><a href="#work" data-nav="work">Work</a><a href="#stack" data-nav="stack">Stack</a>${contrib ? '<a href="#activity" data-nav="activity">Activity</a>' : ''}<a class="keep" href="#contact" data-nav="contact">Contact</a></nav>
+<nav class="nav-links" aria-label="Sections"><a href="#work" data-nav="work">Work</a><a href="#stack" data-nav="stack">Stack</a>${contrib ? '<a href="#activity" data-nav="activity">Activity</a>' : ''}${profile.donate ? '<a href="#donate" data-nav="donate">Donate</a>' : ''}<a class="keep" href="#contact" data-nav="contact">Contact</a></nav>
 <div class="nav-actions">
 <button type="button" class="icon-btn cmd-trigger" data-magnetic data-open-cmd aria-label="Open command palette (Ctrl+K)" title="Command palette (Ctrl+K)">${sprite.icon('phosphor:terminal', { weight: 'bold' })}<kbd>Ctrl K</kbd></button>
 <button type="button" class="icon-btn sound-btn" data-magnetic data-sound-toggle aria-label="Toggle tactile sound effects" aria-pressed="false" title="Toggle tactile key sounds (off)">${sprite.icon('phosphor:speaker-simple-slash', { weight: 'bold', cls: 'ico-muted' })}${sprite.icon('phosphor:speaker-simple-high', { weight: 'bold', cls: 'ico-sound' })}</button>
@@ -554,6 +660,7 @@ ${bentoHtml}
 <h2 class="section-title">${sprite.brandMark()}Selected work</h2>
 ${filterBar}
 <div class="work-grid" data-work-grid>${cardsHtml}</div>
+${workToggleHtml}
 ${
   profile.more && profile.more.length
     ? `<div class="more reveal"><h3>More projects</h3><ul>${profile.more
@@ -580,6 +687,7 @@ ${
 </section>`
     : ''
 }
+${donateHtml}
 <section class="section wrap contact" id="contact">
 <h2 class="section-title">${sprite.brandMark()}Contact</h2>
 <p class="lead reveal">Have a project or a role in mind? <em>Send me a message.</em></p>

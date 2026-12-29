@@ -582,9 +582,9 @@ if (finePointer.matches && !reduceMotion.matches) {
   }
 }
 
-// ---------- ánh sáng spotlight trên các ô Bento ----------
+// ---------- ánh sáng spotlight trên các ô Bento & Donate ----------
 if (finePointer.matches && !reduceMotion.matches) {
-  for (const box of document.querySelectorAll('.bento-card')) {
+  for (const box of document.querySelectorAll('.bento-card, .donate-card')) {
     let raf = 0;
     let ev = null;
     box.addEventListener('pointermove', (e) => {
@@ -626,51 +626,79 @@ if (typing && !reduceMotion.matches) {
   })();
 }
 
-// ---------- lọc dự án theo mảng & theo phím công nghệ (có hiệu ứng chuyển mượt) ----------
+// ---------- lọc dự án theo mảng, công nghệ & nút Hiện thêm / Thu gọn ----------
 const workCards = [...document.querySelectorAll('[data-work-grid] .card')];
 const filterPills = [...document.querySelectorAll('[data-filter]')];
 const clearTechBtn = document.querySelector('[data-clear-tech]');
+const moreWrap = document.querySelector('[data-more-wrap]');
+const toggleMoreBtn = document.querySelector('[data-toggle-more]');
+const moreLabelEl = toggleMoreBtn?.querySelector('[data-more-label]');
 let activeCategory = 'all';
 let activeTech = '';
 let activeTechLabel = '';
+let showAllProjects = false;
+
+function syncMoreButton() {
+  if (!moreWrap || !toggleMoreBtn) return;
+  const isFiltered = activeCategory !== 'all' || Boolean(activeTech);
+  moreWrap.hidden = isFiltered;
+  toggleMoreBtn.setAttribute('aria-expanded', String(showAllProjects));
+  if (moreLabelEl) {
+    const extraCount = toggleMoreBtn.dataset.extraCount || '';
+    const totalCount = toggleMoreBtn.dataset.totalCount || '';
+    moreLabelEl.textContent = showAllProjects
+      ? 'Show fewer projects'
+      : `Show all ${totalCount} projects (+${extraCount} more)`;
+  }
+}
 
 function applyWorkFilter(animate = true) {
-  const update = () => {
-    let shownIdx = 0;
-    for (const card of workCards) {
-      const cats = (card.dataset.cats || '').split(' ');
-      const techs = (card.dataset.techs || '').split(',');
-      const matchCat = activeCategory === 'all' || cats.includes(activeCategory);
-      const matchTech = !activeTech || techs.includes(activeTech);
-      const show = matchCat && matchTech;
-      card.hidden = !show;
-      if (show) {
-        card.classList.add('in');
-        if (animate && !reduceMotion.matches) {
-          card.classList.remove('pop-in');
-          card.style.animationDelay = `${Math.min(shownIdx * 32, 180)}ms`;
-          void card.offsetWidth;
-          card.classList.add('pop-in');
-        }
-        shownIdx++;
+  const isFiltered = activeCategory !== 'all' || Boolean(activeTech);
+  let shownIdx = 0;
+  for (const card of workCards) {
+    const cats = (card.dataset.cats || '').split(' ');
+    const techs = (card.dataset.techs || '').split(',');
+    const matchCat = activeCategory === 'all' || cats.includes(activeCategory);
+    const matchTech = !activeTech || techs.includes(activeTech);
+    const isExtra = card.dataset.extra === 'true';
+    const allowExtra = isFiltered || showAllProjects || !isExtra;
+    const show = matchCat && matchTech && allowExtra;
+    const wasHidden = card.hidden;
+    card.hidden = !show;
+    if (show) {
+      card.classList.add('in');
+      if (animate && !reduceMotion.matches && (wasHidden || isFiltered)) {
+        card.classList.remove('pop-in');
+        card.style.animationDelay = `${Math.min(shownIdx * 32, 180)}ms`;
+        void card.offsetWidth;
+        card.classList.add('pop-in');
       }
+      shownIdx++;
     }
-    for (const pill of filterPills) {
-      const isAct = !activeTech && pill.dataset.filter === activeCategory;
-      pill.classList.toggle('active', isAct);
-      pill.setAttribute('aria-pressed', String(isAct));
+  }
+  for (const pill of filterPills) {
+    const isAct = !activeTech && pill.dataset.filter === activeCategory;
+    pill.classList.toggle('active', isAct);
+    pill.setAttribute('aria-pressed', String(isAct));
+  }
+  if (clearTechBtn) {
+    if (activeTech) {
+      clearTechBtn.hidden = false;
+      clearTechBtn.textContent = `${activeTechLabel} ×`;
+    } else {
+      clearTechBtn.hidden = true;
     }
-    if (clearTechBtn) {
-      if (activeTech) {
-        clearTechBtn.hidden = false;
-        clearTechBtn.textContent = `${activeTechLabel} ×`;
-      } else {
-        clearTechBtn.hidden = true;
-      }
-    }
-  };
-  update();
+  }
+  syncMoreButton();
 }
+
+toggleMoreBtn?.addEventListener('click', () => {
+  playClick('ui');
+  showAllProjects = !showAllProjects;
+  applyWorkFilter(true);
+});
+
+syncMoreButton();
 
 function setCategoryFilter(cat) {
   activeCategory = cat;
@@ -849,7 +877,126 @@ if (lightbox) {
   }
 }
 
-// ---------- Copy Email ----------
+// ---------- Donate VietQR tương tác (tải lười module QR khi đổi số tiền / lưu ảnh) ----------
+const donateSec = document.querySelector('[data-donate]');
+if (donateSec) {
+  const qrBox = donateSec.querySelector('[data-qr-box]');
+  const qrCaption = donateSec.querySelector('[data-qr-caption]');
+  const presetBtns = [...donateSec.querySelectorAll('[data-qr-amount]')];
+  const customInput = donateSec.querySelector('[data-qr-custom]');
+  const noteInput = donateSec.querySelector('[data-qr-note]');
+  const dlBtn = donateSec.querySelector('[data-qr-download]');
+  const bin = donateSec.dataset.bin;
+  const bank = donateSec.dataset.bank;
+  const account = donateSec.dataset.account;
+  const holder = donateSec.dataset.holder;
+  const modPath = donateSec.dataset.qrMod;
+
+  let currentAmount = 0;
+  let qrModPromise = null;
+  const loadQrMod = () => (qrModPromise ||= import(modPath));
+  const fmtVnd = (n) => `${new Intl.NumberFormat('vi-VN').format(n)} ₫`;
+
+  async function refreshQr() {
+    const mod = await loadQrMod();
+    const note = mod.sanitizeNote(noteInput?.value || '');
+    const payload = mod.buildVietQR({ bin, accountNumber: account, amount: currentAmount, note });
+    if (qrBox) {
+      qrBox.innerHTML = mod.renderQrSvg(payload, {
+        cls: 'donate-qr-svg',
+        ariaLabel: `VietQR ${bank} ${holder} ${account}`,
+      });
+    }
+    if (qrCaption) {
+      const parts = [currentAmount > 0 ? fmtVnd(currentAmount) : 'Open amount'];
+      if (note) parts.push(note);
+      parts.push('VietQR NAPAS 247');
+      qrCaption.textContent = parts.join(' · ');
+    }
+    return { mod, payload, note };
+  }
+
+  for (const btn of presetBtns) {
+    btn.addEventListener('click', () => {
+      playClick('ui');
+      currentAmount = Number(btn.dataset.qrAmount || 0);
+      for (const b of presetBtns) {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+      if (customInput) customInput.value = currentAmount > 0 ? String(currentAmount) : '';
+      refreshQr();
+    });
+  }
+
+  let inputTimer = null;
+  customInput?.addEventListener('input', () => {
+    const digits = customInput.value.replace(/\D/g, '').slice(0, 9);
+    if (customInput.value !== digits) customInput.value = digits;
+    currentAmount = Number(digits || 0);
+    for (const b of presetBtns) {
+      const on = Number(b.dataset.qrAmount || 0) === currentAmount;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    clearTimeout(inputTimer);
+    inputTimer = setTimeout(refreshQr, 180);
+  });
+
+  noteInput?.addEventListener('input', () => {
+    clearTimeout(inputTimer);
+    inputTimer = setTimeout(refreshQr, 220);
+  });
+
+  dlBtn?.addEventListener('click', async () => {
+    playClick('ui');
+    try {
+      const { mod, payload, note } = await refreshQr();
+      const qr = mod.encodeQrMatrix(payload);
+      const scale = 14;
+      const pad = 48;
+      const qrPx = qr.size * scale;
+      const lines = [
+        `${bank} · ${account}`,
+        holder,
+        currentAmount > 0 ? `${fmtVnd(currentAmount)}${note ? ` · ${note}` : ''}` : note || 'VietQR NAPAS 247',
+      ];
+      const width = qrPx + pad * 2;
+      const height = qrPx + pad * 2 + 34 + lines.length * 36;
+      const c = document.createElement('canvas');
+      c.width = width;
+      c.height = height;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fbfbfd';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = colors.accent || '#38BDF8';
+      ctx.fillRect(0, 0, width, 10);
+      ctx.fillStyle = '#0b1220';
+      qr.data.forEach((row, y) =>
+        row.forEach((on, x) => {
+          if (on) ctx.fillRect(pad + x * scale, pad + y * scale, scale, scale);
+        }),
+      );
+      ctx.textAlign = 'center';
+      lines.forEach((line, i) => {
+        ctx.font = i === 0 ? '700 26px "JetBrains Mono", monospace' : '500 21px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = i === 0 ? '#0b1220' : '#4a5568';
+        ctx.fillText(line, width / 2, pad + qrPx + 48 + i * 36);
+      });
+      const url = c.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vietqr-${account}${currentAmount > 0 ? `-${currentAmount}` : ''}.png`;
+      a.click();
+      showToast('Saved VietQR PNG');
+    } catch {
+      showToast('Could not export QR PNG');
+    }
+  });
+}
+
+// ---------- Copy Email & Bank Info ----------
 for (const btn of document.querySelectorAll('[data-copy]')) {
   btn.addEventListener('click', async () => {
     playClick('ui');
@@ -888,7 +1035,12 @@ function runCmdItem(item) {
     return;
   }
   if (item.action === 'jump') {
-    document.querySelector(item.value)?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    const target = document.querySelector(item.value);
+    if (target?.dataset.extra === 'true' && target.hidden) {
+      showAllProjects = true;
+      applyWorkFilter(false);
+    }
+    target?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   } else if (item.action === 'theme') {
     toggleTheme();
   } else if (item.action === 'sound') {

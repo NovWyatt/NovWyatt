@@ -50,14 +50,19 @@ socials:
   #   url: https://www.tiktok.com/@<tên>
   #   icon: tiktok
 
-# Dự án nổi bật. size: wide (cả hàng, có ảnh 3D) hoặc half (nửa hàng, hai thẻ nằm cạnh nhau).
+# Dự án nổi bật.
+# featured: true -> hiện ngay trên trang chính (ưu tiên sản phẩm đang live rồi tới open-source tiêu biểu);
+# các dự án còn lại gom gọn sau nút "Hiện thêm dự án" (trên web) và mục thu gọn (trên README).
+# size: wide (cả hàng, có ảnh 3D) hoặc half (nửa hàng, hai thẻ nằm cạnh nhau).
 # status: open-source | live | production | release | closed
 # show: false để tạm ẩn một dự án mà không phải xoá.
 projects:
+  # --- Tiêu biểu (hiện mặc định: ưu tiên Live trước, sau đó Open-Source / Release mạnh nhất) ---
   - id: hafoodex
     title: HAFOODEX
     subtitle: hafoodex.com · Client production
     link: https://hafoodex.com
+    featured: true
     size: wide
     image: media/hafoodex.png
     icon: phosphor:globe-hemisphere-east
@@ -68,10 +73,26 @@ projects:
     tags: [TypeScript, Cloudflare Workers, Hono, D1, R2, Vite]
 
 
+  - id: encrypt-decrypt-tool
+    title: Encrypt/Decrypt Tool
+    repo: NovWyatt/encrypt-decrypt-tool
+    link: https://encrypt-decrypt-tool.pages.dev
+    featured: true
+    size: wide
+    image: media/encrypt-decrypt-tool.png
+    icon: phosphor:lock-key
+    status: live
+    description: >-
+      AES and RSA for text and files, entirely in the browser with no server.
+      Interactive lessons show why ECB leaks an image and CBC does not.
+    tags: [TypeScript, React, Web Crypto, Argon2]
+
+
   - id: bunbo-donate
     title: Bún Bò Donate
     subtitle: bunbone.wyattos.cyou · Live site
     link: https://bunbone.wyattos.cyou
+    featured: true
     size: half
     icon: phosphor:bowl-steam
     status: production
@@ -81,21 +102,24 @@ projects:
     tags: [TypeScript, React, Three.js, Hono]
 
 
-  - id: bunbo-widgets
-    title: Bún Bò Widgets
-    subtitle: OBS & TikTok LIVE · Private Worker
+  - id: profile-lock
+    title: ProfileLock
+    repo: NovWyatt/ProfileLock
+    link: https://github.com/NovWyatt/ProfileLock/releases/latest
+    featured: true
     size: half
-    icon: phosphor:broadcast
-    status: closed
+    icon: phosphor:lock
+    status: release
     description: >-
-      Live stream overlay suite for OBS and TikTok LIVE Studio: 5 switchable themes
-      (Valorant, Horror, Celestial, Fairy) synced in real time via a Worker.
-    tags: [TypeScript, React, Hono, Tailwind CSS]
+      Native Windows (.NET 8) app that locks individual Brave, Chrome and Edge profiles
+      with PBKDF2-SHA256 and Win32 hooks—no browser extension needed.
+    tags: [C#, .NET 8, WinForms, Win32 API]
 
 
   - id: bank-transfer-gateway
     title: Bank Transfer Gateway
     repo: NovWyatt/bank-transfer-gateway
+    featured: true
     size: wide
     image: media/bank-transfer-gateway.png
     icon: phosphor:bank
@@ -106,19 +130,21 @@ projects:
     tags: [PHP, Laravel, Filament, MySQL, Cloudflare Workers]
 
 
-  - id: laravel-login-guard
-    title: Laravel Login Guard
-    repo: NovWyatt/laravel-login-guard
+  - id: applied-ai-projects
+    title: Applied AI Projects
+    repo: NovWyatt/applied-ai-projects
+    featured: true
     size: wide
-    image: media/laravel-login-guard.png
-    icon: phosphor:password
+    image: media/applied-ai-projects.png
+    icon: phosphor:brain
     status: open-source
     description: >-
-      Brute-force protection for Laravel: per-username and per-IP lockouts that grow 1, 2, 4 minutes,
-      IP allow and block lists, alerts and an audit log.
-    tags: [PHP, Laravel, Pest, Larastan, Packagist]
+      Five offline applied-AI tools on Vietnamese data: receipt OCR, DINOv2+CLIP visual search,
+      ticket routing, Whisper+Ollama minutes and recommendations.
+    tags: [Python, PaddleOCR, DINOv2, FastAPI, Streamlit]
 
 
+  # --- Các dự án khác (mở rộng khi bấm "Hiện thêm" hoặc lọc theo mảng/công nghệ) ---
   - id: checkparking
     title: Check Vehicle OCR
     repo: NovWyatt/checkparking
@@ -147,42 +173,17 @@ projects:
     tags: [PowerShell, Python, JavaScript]
 
 
-  - id: mdf2sql
-    title: mdf2sql
-    repo: NovWyatt/mdf2sql
-    size: half
-    icon: phosphor:database
-    status: open-source
-    description: >-
-      Recovers SQL Server data from a bare .mdf file, even after a power cut with no log,
-      into a .sql script for SQL Server or MySQL.
-    tags: [Python, SQL Server, pyodbc]
-
-
-  - id: sql-injection-lab
-    title: SQL Injection Lab
-    repo: NovWyatt/sql-injection-lab
-    size: half
-    icon: phosphor:bug
-    status: open-source
-    description: >-
-      Teaching lab for SQL injection: a vulnerable and a patched Flask app side by side,
-      with exploit scripts for login bypass, UNION and blind SQLi.
-    tags: [Python, Flask, SQLite, Security]
-
-
-  - id: encrypt-decrypt-tool
-    title: Encrypt/Decrypt Tool
-    repo: NovWyatt/encrypt-decrypt-tool
-    link: https://encrypt-decrypt-tool.pages.dev
+  - id: laravel-login-guard
+    title: Laravel Login Guard
+    repo: NovWyatt/laravel-login-guard
     size: wide
-    image: media/encrypt-decrypt-tool.png
-    icon: phosphor:lock-key
-    status: live
+    image: media/laravel-login-guard.png
+    icon: phosphor:password
+    status: open-source
     description: >-
-      AES and RSA for text and files, entirely in the browser with no server.
-      Interactive lessons show why ECB leaks an image and CBC does not.
-    tags: [TypeScript, React, Web Crypto, Argon2]
+      Brute-force protection for Laravel: per-username and per-IP lockouts that grow 1, 2, 4 minutes,
+      IP allow and block lists, alerts and an audit log.
+    tags: [PHP, Laravel, Pest, Larastan, Packagist]
 
 
   - id: mini-ids
@@ -196,19 +197,6 @@ projects:
       Intrusion detection in Python: 12 detectors from port scans to C2 beaconing,
       ML anomaly scoring and a live dashboard mapped to MITRE ATT&CK.
     tags: [Python, Scapy, FastAPI, NumPy]
-
-
-  - id: applied-ai-projects
-    title: Applied AI Projects
-    repo: NovWyatt/applied-ai-projects
-    size: wide
-    image: media/applied-ai-projects.png
-    icon: phosphor:brain
-    status: open-source
-    description: >-
-      Five offline applied-AI tools on Vietnamese data: receipt OCR, DINOv2+CLIP visual search,
-      ticket routing, Whisper+Ollama minutes and recommendations.
-    tags: [Python, PaddleOCR, DINOv2, FastAPI, Streamlit]
 
 
   - id: wm
@@ -247,17 +235,40 @@ projects:
     tags: [PHP, Laravel, Filament, PostgreSQL]
 
 
-  - id: profile-lock
-    title: ProfileLock
-    repo: NovWyatt/ProfileLock
-    link: https://github.com/NovWyatt/ProfileLock/releases/latest
+  - id: bunbo-widgets
+    title: Bún Bò Widgets
+    subtitle: OBS & TikTok LIVE · Private Worker
     size: half
-    icon: phosphor:lock
-    status: release
+    icon: phosphor:broadcast
+    status: closed
     description: >-
-      Native Windows (.NET 8) app that locks individual Brave, Chrome and Edge profiles
-      with PBKDF2-SHA256 and Win32 hooks—no browser extension needed.
-    tags: [C#, .NET 8, WinForms, Win32 API]
+      Live stream overlay suite for OBS and TikTok LIVE Studio: 5 switchable themes
+      (Valorant, Horror, Celestial, Fairy) synced in real time via a Worker.
+    tags: [TypeScript, React, Hono, Tailwind CSS]
+
+
+  - id: mdf2sql
+    title: mdf2sql
+    repo: NovWyatt/mdf2sql
+    size: half
+    icon: phosphor:database
+    status: open-source
+    description: >-
+      Recovers SQL Server data from a bare .mdf file, even after a power cut with no log,
+      into a .sql script for SQL Server or MySQL.
+    tags: [Python, SQL Server, pyodbc]
+
+
+  - id: sql-injection-lab
+    title: SQL Injection Lab
+    repo: NovWyatt/sql-injection-lab
+    size: half
+    icon: phosphor:bug
+    status: open-source
+    description: >-
+      Teaching lab for SQL injection: a vulnerable and a patched Flask app side by side,
+      with exploit scripts for login bypass, UNION and blind SQLi.
+    tags: [Python, Flask, SQLite, Security]
 
 
   - id: fbtrace
@@ -338,6 +349,18 @@ stack:
       - { label: Windows, icon: "phosphor:windows-logo" }
       - linux
       - kalilinux
+
+# Hỗ trợ / Donate qua VietQR (NAPAS 247).
+donate:
+  title: Buy me a coffee
+  subtitle: If my open-source tools or projects saved you time, feel free to support my work via VietQR (any Vietnamese banking app).
+  bank: Techcombank
+  bankCode: TCB
+  bin: "970407"
+  accountName: VU HOANG TUAN
+  accountNumber: "6631866138"
+  defaultNote: Donate Wyatt
+  presets: [20000, 50000, 100000, 200000]
 
 # Câu kết cuối trang.
 quote: If you put in the effort, success will surely come to you one day soon.
